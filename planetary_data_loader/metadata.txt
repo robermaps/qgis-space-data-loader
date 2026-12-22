@@ -1,0 +1,20 @@
+[general]
+name=Planetary Data Loader
+qgisMinimumVersion=3.34
+qgisMaximumVersion=4.99
+description=Load maps and vector data of the Moon, Mars and other planets, moons and asteroids
+version=1.0.0
+author=Robermaps
+email=robermaps@outlook.es
+about=Browse one catalogue of free planetary maps and data and add them to QGIS with the right coordinate system for each body. Sources: OpenPlanetaryMap, NASA Solar System Treks, USGS Astrogeology (image mosaics, IAU nomenclature, geology, craters, analysis-ready data) and the Mars CTX mosaic of the Murray Lab. The online search finds more products in NASA Treks and in the USGS STAC catalogue. Needs an internet connection. Replaces OpenPlanetary Tile Loader and OpenPlanetaryMap Tile Loader. Not affiliated with NASA, USGS, Caltech or OpenPlanetary; each layer keeps the credit of its provider.
+tracker=https://github.com/robermaps/qgis-planetary-data/issues
+repository=https://github.com/robermaps/qgis-planetary-data
+homepage=https://github.com/robermaps/qgis-planetary-data
+hasProcessingProvider=no
+tags=planetary, moon, mars, mercury, venus, titan, europa, nasa, usgs, trek, openplanetarymap, basemaps, nomenclature, geology, stac
+category=Plugins
+icon=icon.png
+experimental=False
+deprecated=False
+server=False
+license=GPLv3

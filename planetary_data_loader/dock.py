@@ -1,0 +1,355 @@
+"""The panel: bundled catalogue, online search and the actions that add layers."""
+from html import escape
+
+from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QDockWidget, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
+                                 QPushButton, QSplitter, QTabWidget, QTextBrowser, QTreeWidget, QTreeWidgetItem,
+                                 QVBoxLayout, QWidget)
+from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransform, QgsCsException, QgsFeedback, QgsProject,
+                       QgsRectangle, QgsTask)
+
+from . import crs, net, raster, search, vector
+from .catalog import BODIES, LAYERS, PROVIDERS, credit, details
+
+USER_ROLE = Qt.ItemDataRole.UserRole
+
+
+class _Task(QgsTask):
+    """Runs function(feedback, progress) in the background and hands over its result."""
+
+    def __init__(self, title, function, done, failed):
+        super().__init__(title, QgsTask.Flag.CanCancel)
+        self.function, self.done, self.failed = function, done, failed
+        self.feedback = QgsFeedback()
+        self.result, self.error = None, None
+
+    def run(self):
+        """Background thread."""
+        try:
+            self.result = self.function(self.feedback, self.setProgress)
+            return True
+        except net.Cancelled:
+            return False
+        except Exception as error:  # noqa: BLE001 - reported to the user in finished()
+            self.error = error
+            return False
+
+    def cancel(self):
+        """Stop the request in progress too."""
+        self.feedback.cancel()
+        super().cancel()
+
+    def finished(self, success):
+        """Main thread."""
+        if success:
+            self.done(self.result)
+        else:
+            self.failed(self.error)
+
+
+class PlanetaryDock(QDockWidget):
+    """Dock panel of the plugin."""
+
+    closed = pyqtSignal()
+
+    def __init__(self, iface):
+        super().__init__('Planetary Data Loader', iface.mainWindow())
+        self.setObjectName('PlanetaryDataLoaderDock')
+        self.iface = iface
+        self.tasks = set()
+
+        self.body = QComboBox()
+        self.body.addItem(self.tr('All bodies'), None)
+        for key, body in BODIES.items():
+            self.body.addItem(body['name'], key)
+        self.kind = QComboBox()
+        for title, value in ((self.tr('Maps and data'), None), (self.tr('Maps'), 'raster'), (self.tr('Data'), 'vector')):
+            self.kind.addItem(title, value)
+        self.filter = QLineEdit()
+        self.filter.setPlaceholderText(self.tr('Filter by name, provider or description'))
+        self.filter.setClearButtonEnabled(True)
+        self.tree = self._tree()
+        catalogue = QWidget()
+        layout = QVBoxLayout(catalogue)
+        row = QHBoxLayout()
+        row.addWidget(self.body, 1)
+        row.addWidget(self.kind, 1)
+        layout.addLayout(row)
+        layout.addWidget(self.filter)
+        layout.addWidget(self.tree)
+
+        self.source = QComboBox()
+        self.source.addItem('NASA Solar System Treks', 'trek')
+        self.source.addItem(self.tr('USGS analysis-ready data (STAC)'), 'stac')
+        self.search_body = QComboBox()
+        self.text = QLineEdit()
+        self.text.setPlaceholderText(self.tr('Words to search (empty: everything)'))
+        self.in_view = QCheckBox(self.tr('Only in the current map view'))
+        self.search_button = QPushButton(self.tr('Search'))
+        self.results = self._tree()
+        online = QWidget()
+        layout = QVBoxLayout(online)
+        row = QHBoxLayout()
+        row.addWidget(self.source, 2)
+        row.addWidget(self.search_body, 1)
+        layout.addLayout(row)
+        row = QHBoxLayout()
+        row.addWidget(self.text, 1)
+        row.addWidget(self.search_button)
+        layout.addLayout(row)
+        layout.addWidget(self.in_view)
+        layout.addWidget(self.results)
+
+        self.tabs = QTabWidget()
+        self.tabs.addTab(catalogue, self.tr('Catalogue'))
+        self.tabs.addTab(online, self.tr('Online search'))
+        self.info = QTextBrowser()
+        self.info.setOpenExternalLinks(True)
+        splitter = QSplitter(Qt.Orientation.Vertical)
+        splitter.addWidget(self.tabs)
+        splitter.addWidget(self.info)
+        splitter.setSizes([480, 160])
+        self.project_crs = QCheckBox(self.tr("Set the project to the layer's body"))
+        self.project_crs.setToolTip(self.tr(
+            'Uses the coordinate system and the ellipsoid of the body, so layers line up and distances are right.'))
+        self.project_crs.setChecked(True)
+        self.add_button = QPushButton(self.tr('Add to QGIS'))
+        self.add_button.setEnabled(False)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.addWidget(splitter, 1)
+        layout.addWidget(self.project_crs)
+        layout.addWidget(self.add_button)
+        layout.addWidget(self.status)
+        self.setWidget(content)
+
+        self.body.currentIndexChanged.connect(self.fill)
+        self.kind.currentIndexChanged.connect(self.fill)
+        self.filter.textChanged.connect(self.fill)
+        self.source.currentIndexChanged.connect(self._fill_search_bodies)
+        self.search_button.clicked.connect(self.search)
+        self.text.returnPressed.connect(self.search)
+        self.tabs.currentChanged.connect(self._selected)
+        self.add_button.clicked.connect(self.add_selected)
+        self.fill()
+        self._fill_search_bodies()
+
+    def _tree(self):
+        tree = QTreeWidget()
+        tree.setHeaderHidden(True)
+        tree.itemSelectionChanged.connect(self._selected)
+        tree.itemDoubleClicked.connect(lambda item: self.add(item.data(0, USER_ROLE)) if item.data(0, USER_ROLE) else None)
+        return tree
+
+    # Catalogue
+
+    def fill(self):
+        """Show the catalogue entries that pass the filters, by body and provider."""
+        self.tree.clear()
+        words = self.filter.text().lower().split()
+        chosen, kind = self.body.currentData(), self.kind.currentData()
+        for key, body in BODIES.items():
+            if chosen not in (None, key):
+                continue
+            groups = {}
+            for entry in LAYERS:
+                if entry['body'] != key or kind not in (None, entry['type']):
+                    continue
+                provider = PROVIDERS[entry['provider']]['name']
+                text = ' '.join((entry['name'], body['name'], provider, entry.get('description', ''))).lower()
+                if all(word in text for word in words):
+                    groups.setdefault(provider, []).append(entry)
+            if groups:
+                parent = QTreeWidgetItem(self.tree, [body['name']])
+                for provider, entries in groups.items():
+                    group = QTreeWidgetItem(parent, [provider])
+                    for entry in entries:
+                        self._item(group, entry)
+                    group.setExpanded(True)
+                parent.setExpanded(chosen is not None or bool(words))
+
+    @staticmethod
+    def _item(parent, entry):
+        item = QTreeWidgetItem(parent, [entry['name']])
+        item.setData(0, USER_ROLE, entry)
+        item.setToolTip(0, entry['name'])
+        return item
+
+    def _current_tree(self):
+        return self.tree if self.tabs.currentIndex() == 0 else self.results
+
+    def selected(self):
+        """Entry selected in the visible tab, or None."""
+        items = self._current_tree().selectedItems()
+        return items[0].data(0, USER_ROLE) if items else None
+
+    def _selected(self):
+        entry = self.selected()
+        self.add_button.setEnabled(entry is not None)
+        if entry is None:
+            self.info.clear()
+            return
+        rows = ''.join('<p><b>{}:</b> {}</p>'.format(self.tr(k), escape(v)) for k, v in details(entry))
+        self.info.setHtml('<h4>{}: {}</h4><p>{}</p>{}<p><a href="{}">{}</a></p>'.format(
+            BODIES[entry['body']]['name'], escape(entry['name']), escape(entry.get('description', '')), rows,
+            escape(PROVIDERS[entry['provider']]['url']), self.tr('Provider website')))
+
+    # Online search
+
+    def _fill_search_bodies(self):
+        self.search_body.clear()
+        for key in search.TREK_BODIES if self.source.currentData() == 'trek' else search.STAC_BODIES:
+            self.search_body.addItem(BODIES[key]['name'], key)
+
+    def search(self):
+        """Look for products online."""
+        key, text = self.search_body.currentData(), self.text.text()
+        bbox = None
+        if self.in_view.isChecked():
+            bbox = self.view_bbox(BODIES[key])
+            if bbox is None:
+                self._message(self.tr('The map view does not show this body. Add one of its maps first.'), True)
+                return
+        function = search.trek if self.source.currentData() == 'trek' else search.stac
+        self.search_button.setEnabled(False)
+        self.results.clear()
+
+        def done(entries):
+            self.search_button.setEnabled(True)
+            for entry in entries:
+                self._item(self.results, entry)
+            text = self.tr('{} results').format(len(entries))
+            if len(entries) >= search.LIMIT:
+                text += ' ' + self.tr('(there may be more: add words or limit the area)')
+            self.status.setText(text)
+
+        def failed(error):
+            self.search_button.setEnabled(True)
+            self._failed(error)
+
+        self._start(self.tr('Searching planetary data'), lambda feedback, progress: function(key, text, bbox, feedback),
+                    done, failed)
+
+    # Adding layers
+
+    def view_bbox(self, body):
+        """Map view as west, south, east, north in the body's degrees; None if it shows another body."""
+        canvas = self.iface.mapCanvas()
+        source = canvas.mapSettings().destinationCrs()
+        if not crs.same_body(source, body):
+            return None
+        transform = QgsCoordinateTransform(source, crs.body_crs(body), QgsProject.instance())
+        try:
+            box = transform.transformBoundingBox(canvas.extent())
+        except QgsCsException:
+            return None
+        box = box.intersect(QgsRectangle(-180, -90, 180, 90))
+        if box.isEmpty():
+            return None
+        return box.xMinimum(), box.yMinimum(), box.xMaximum(), box.yMaximum()
+
+    def add_selected(self):
+        """Add the selected entry."""
+        entry = self.selected()
+        if entry:
+            self.add(entry)
+
+    def add(self, entry):
+        """Add an entry to the project, downloading it first if needed."""
+        body = BODIES[entry['body']]
+        if entry['type'] == 'vector':
+            self._add_vector(entry, body)
+        elif entry['service'] == 'trek':
+            self._start(entry['name'], lambda feedback, progress: search.resolve_trek(entry, feedback),
+                        lambda result: self._finish(raster.layer(result, body), result))
+        else:
+            self._finish(raster.layer(entry, body), entry)
+
+    def _add_vector(self, entry, body):
+        bbox = None
+        if entry.get('large'):
+            box = QMessageBox(self)
+            box.setWindowTitle(entry['name'])
+            box.setText(self.tr('This dataset is large and the full download can take several minutes.'))
+            view = box.addButton(self.tr('Current map view'), QMessageBox.ButtonRole.AcceptRole)
+            whole = box.addButton(self.tr('Whole dataset'), QMessageBox.ButtonRole.DestructiveRole)
+            box.addButton(QMessageBox.StandardButton.Cancel)
+            box.exec()
+            if box.clickedButton() == view:
+                bbox = self.view_bbox(body)
+                if bbox is None:
+                    self._message(self.tr('The map view does not show this body. Add one of its maps first.'), True)
+                    return
+            elif box.clickedButton() != whole:
+                return
+        suffix = ' ({})'.format(self.tr('map view')) if bbox else ''
+        self._start(entry['name'],
+                    lambda feedback, progress: vector.download(entry, body, bbox, feedback, progress),
+                    lambda path: self._finish(vector.layer(path, entry, suffix), entry))
+
+    def _finish(self, layer, entry):
+        if not layer.isValid():
+            self._message(self.tr('Could not open {}. The service may be down.').format(entry['name']), True)
+            return
+        body = BODIES[entry['body']]
+        layer.setName('{} - {}'.format(body['name'], layer.name()))
+        metadata = layer.metadata()
+        metadata.setTitle(layer.name())
+        metadata.setAbstract(entry.get('description', ''))
+        metadata.setRights([credit(entry)])
+        metadata.setLicenses([entry.get('terms') or PROVIDERS[entry['provider']]['terms']])
+        layer.setMetadata(metadata)
+        project = QgsProject.instance()
+        change = self.project_crs.isChecked() and not crs.same_body(project.crs(), body)
+        if self.project_crs.isChecked() and entry.get('crs') in ('north', 'south'):
+            change = change or project.crs() != layer.crs()
+        others = [other for other in project.mapLayers().values()
+                  if other.crs().isValid() and not crs.same_body(other.crs(), body)]
+        project.addMapLayer(layer)
+        if change:
+            crs.use_in_project(layer.crs())
+            canvas = self.iface.mapCanvas()
+            canvas.setDestinationCrs(layer.crs())
+            canvas.setExtent(layer.extent())
+            canvas.refresh()
+        if change and others:
+            self._message(self.tr('The project now uses the coordinate system of {}. Layers of other bodies '
+                                  'cannot be drawn with it.').format(body['name']), True)
+        else:
+            self._message(self.tr('Added {}').format(layer.name()))
+
+    # Background work and messages
+
+    def _start(self, title, function, done, failed=None):
+        def finish(callback, value):
+            self.tasks.discard(task)
+            self.status.clear()
+            callback(value)
+
+        task = _Task(title, function, lambda result: finish(done, result),
+                     lambda error: finish(failed or self._failed, error))
+        self.tasks.add(task)
+        self.status.setText(self.tr('Working: {}').format(title))
+        QgsApplication.taskManager().addTask(task)
+
+    def _failed(self, error):
+        if error is not None:
+            self._message(str(error), True)
+
+    def _message(self, text, warning=False):
+        level = Qgis.MessageLevel.Warning if warning else Qgis.MessageLevel.Success
+        self.iface.messageBar().pushMessage('Planetary Data Loader', text, level=level, duration=8 if warning else 4)
+
+    def stop(self):
+        """Cancel the background work (the plugin is being unloaded)."""
+        for task in list(self.tasks):
+            task.done = task.failed = lambda value: None
+            task.cancel()
+        self.tasks.clear()
+
+    def closeEvent(self, event):  # noqa: N802 - Qt name
+        """Tell the plugin that the panel was closed."""
+        self.closed.emit()
+        super().closeEvent(event)

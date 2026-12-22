@@ -1,0 +1,118 @@
+"""Checks inside QGIS. Run them with the Python of QGIS; live ones need a connection.
+
+    PLANETARY_LIVE=1 python3 -m unittest discover tests
+"""
+import math
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+try:
+    from qgis.core import (QgsCoordinateTransform, QgsDistanceArea, QgsPointXY, QgsProject, QgsRectangle)
+    from qgis.testing import start_app
+except ImportError as error:
+    raise unittest.SkipTest('QGIS is not available') from error
+
+start_app()
+
+from planetary_data_loader import crs, raster, search, vector  # noqa: E402
+from planetary_data_loader.catalog import BODIES, LAYERS  # noqa: E402
+
+ENTRIES = {entry['id']: entry for entry in LAYERS}
+LIVE = unittest.skipUnless(os.environ.get('PLANETARY_LIVE'), 'needs PLANETARY_LIVE=1')
+
+
+class CrsTest(unittest.TestCase):
+    """Coordinate systems."""
+
+    def test_all_are_valid(self):
+        """Each body has valid systems on its own sphere, close to the catalogue radius."""
+        for key, body in BODIES.items():
+            for kind in ('geographic', 'mercator', 'north', 'south'):
+                with self.subTest(body=key, kind=kind):
+                    system = crs.body_crs(body, kind)
+                    self.assertTrue(system.isValid())
+                    self.assertTrue(crs.same_body(system, body))
+            self.assertLess(abs(crs.datum(body)[2] / body['radius'] - 1), 0.25, key)
+
+    def test_transform_and_distance(self):
+        """One degree of longitude on the equator of Mars, in each system."""
+        mars = BODIES['mars']
+        degree = math.radians(1) * 3396190
+        geographic = crs.body_crs(mars)
+        transform = QgsCoordinateTransform(geographic, crs.body_crs(mars, 'mercator'), QgsProject.instance())
+        self.assertAlmostEqual(transform.transform(QgsPointXY(1, 0)).x(), degree, delta=1)
+        polar = QgsCoordinateTransform(geographic, crs.body_crs(mars, 'north'), QgsProject.instance())
+        point = polar.transform(QgsPointXY(90, 45))
+        self.assertAlmostEqual(point.x(), 2 * 3396190 * math.tan(math.radians(22.5)), delta=1)
+        self.assertAlmostEqual(point.y(), 0, delta=1)
+        crs.use_in_project(geographic)
+        measure = QgsDistanceArea()
+        measure.setSourceCrs(geographic, QgsProject.instance().transformContext())
+        measure.setEllipsoid(QgsProject.instance().ellipsoid())
+        self.assertAlmostEqual(measure.measureLine(QgsPointXY(0, 0), QgsPointXY(1, 0)), degree, delta=50)
+
+    def test_other_body(self):
+        """The Earth and the Moon are not Mars."""
+        self.assertFalse(crs.same_body(crs.body_crs(BODIES['moon']), BODIES['mars']))
+
+
+class RasterTest(unittest.TestCase):
+    """Raster sources."""
+
+    def test_all_open(self):
+        """GDAL accepts every definition and keeps the system of the body."""
+        for entry in LAYERS:
+            if entry['type'] == 'raster':
+                with self.subTest(entry['id']):
+                    layer = raster.layer(entry, BODIES[entry['body']])
+                    self.assertTrue(layer.isValid())
+                    self.assertTrue(crs.same_body(layer.crs(), BODIES[entry['body']]))
+
+    @LIVE
+    def test_pixels(self):
+        """One layer of each kind returns an image, not a blank block."""
+        for key in ('opm_mars_viking', 'opm_moon_basemap', 'trek_Mars_Viking_MDIM21_ClrMosaic_global_232m',
+                    'trek_LRO_WAC_Mosaic_Global_303ppd_v02', 'trek_Titan_ISS_P19658_Mosaic_Global_4km', 'murray_ctx',
+                    'usgs_mars_simp_cyl_MDIM21', 'usgs_mars_npole_MDIM21_north', 'usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC'):
+            with self.subTest(key):
+                layer = raster.layer(ENTRIES[key], BODIES[ENTRIES[key]['body']])
+                block = layer.dataProvider().block(1, layer.extent(), 256, 256)
+                values = {block.value(row, column) for row in range(0, 256, 16) for column in range(0, 256, 16)}
+                self.assertGreater(len(values), 10)
+
+
+@LIVE
+class DownloadTest(unittest.TestCase):
+    """Vector downloads and online search."""
+
+    def test_vector(self):
+        """One dataset of each service, stored with the system of the body."""
+        for key, bbox in (('opm_moon_apollo_sites', None), ('usgs_names_mars_point', None),
+                          ('usgs_names_bennu_poly', None), ('usgs_mars_craters', (0, -5, 5, 5))):
+            with self.subTest(key):
+                entry = ENTRIES[key]
+                path = vector.download(entry, BODIES[entry['body']], bbox)
+                layer = vector.layer(path, entry)
+                self.assertTrue(layer.isValid())
+                self.assertGreater(layer.featureCount(), 0)
+                self.assertTrue(crs.same_body(layer.crs(), BODIES[entry['body']]))
+                self.assertTrue(QgsRectangle(-181, -91, 361, 91).contains(layer.extent()))
+                del layer
+                os.remove(path)
+
+    def test_search(self):
+        """Both services return products that open."""
+        found = search.trek('mars', 'olympus')
+        self.assertTrue(found)
+        self.assertTrue(raster.layer(search.resolve_trek(found[0]), BODIES['mars']).isValid())
+        found = search.stac('mars', 'ctx', (77, 18, 78, 19))
+        self.assertTrue(found)
+        self.assertTrue(raster.layer(found[0], BODIES['mars']).isValid())
+
+
+if __name__ == '__main__':
+    unittest.main()

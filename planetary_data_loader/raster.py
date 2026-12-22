@@ -1,0 +1,114 @@
+"""Raster layers, opened through GDAL so each one carries the CRS of its body.
+
+The QGIS XYZ provider always assumes the Earth's Web Mercator, which makes
+distances wrong on other bodies. GDAL's WMS driver takes the tile grid and the
+CRS explicitly, and the definition is stored in the project file.
+"""
+import math
+from xml.sax.saxutils import escape  # nosec B406 - only escapes text, parses nothing
+
+from qgis.core import QgsRasterLayer
+
+from . import crs as body_crs
+
+USER_AGENT = 'QGIS-Planetary-Data-Loader/1.0'
+
+# Bounds of the tile grids in degrees; projected bounds come from the radius
+_WORLD = (-180.0, 90.0, 180.0, -90.0)
+
+
+def _document(service, window, wkt, block, extra=''):
+    return ('<GDAL_WMS>{service}<DataWindow>{window}</DataWindow><Projection>{wkt}</Projection>'
+            '<BandsCount>4</BandsCount><BlockSizeX>{block}</BlockSizeX><BlockSizeY>{block}</BlockSizeY>'
+            '<ZeroBlockHttpCodes>204,404</ZeroBlockHttpCodes><ZeroBlockOnServerException>true</ZeroBlockOnServerException>'
+            '<Timeout>30</Timeout><MaxConnections>4</MaxConnections><UserAgent>{agent}</UserAgent>{extra}</GDAL_WMS>'
+            ).format(service=service, window=window, wkt=escape(wkt), block=block, agent=USER_AGENT, extra=extra)
+
+
+def _bounds(bounds):
+    return ('<UpperLeftX>{!r}</UpperLeftX><UpperLeftY>{!r}</UpperLeftY>'
+            '<LowerRightX>{!r}</LowerRightX><LowerRightY>{!r}</LowerRightY>').format(*[float(b) for b in bounds])
+
+
+def tiles_source(entry, body):
+    """GDAL source of a tile pyramid (Web Mercator or 2x1 geographic grid)."""
+    size = entry.get('tile_size', 256)
+    level = entry['max_zoom']
+    if entry['grid'] == 'mercator':
+        half = math.pi * body_crs.datum(body)[2]
+        bounds, columns, wkt = (-half, half, half, -half), 1, body_crs.body_wkt(body, 'mercator')
+    else:
+        bounds, columns, wkt = _WORLD, 2, body_crs.body_wkt(body)
+    url = entry['url'].replace('{', '${')
+    window = _bounds(bounds) + (
+        '<TileLevel>{}</TileLevel><TileCountX>{}</TileCountX><TileCountY>1</TileCountY><YOrigin>{}</YOrigin>'
+    ).format(level, columns, 'bottom' if entry.get('tms') else 'top')
+    source = _document('<Service name="TMS"><ServerUrl>{}</ServerUrl></Service>'.format(escape(url)),
+                       window, wkt, size)
+    if entry.get('lon_shift'):
+        width, height = columns * size * 2 ** level, size * 2 ** level
+        return _swap_halves(source, wkt, width, height)
+    return source
+
+
+def _swap_halves(source, wkt, width, height):
+    """Mosaics centred on 180 degrees: exchange both halves so 0 is in the centre."""
+    half = width // 2
+    bands = []
+    for band, colour in enumerate(('Red', 'Green', 'Blue', 'Alpha'), 1):
+        pieces = ''.join(
+            '<SimpleSource><SourceFilename relativeToVRT="0">{src}</SourceFilename><SourceBand>{band}</SourceBand>'
+            '<SourceProperties RasterXSize="{w}" RasterYSize="{h}" DataType="Byte" BlockXSize="256" BlockYSize="256"/>'
+            '<SrcRect xOff="{a}" yOff="0" xSize="{half}" ySize="{h}"/>'
+            '<DstRect xOff="{b}" yOff="0" xSize="{half}" ySize="{h}"/></SimpleSource>'.format(
+                src=escape(source), band=band, w=width, h=height, half=half, a=a, b=b)
+            for a, b in ((half, 0), (0, half)))
+        bands.append('<VRTRasterBand dataType="Byte" band="{}"><ColorInterp>{}</ColorInterp>{}</VRTRasterBand>'.format(
+            band, colour, pieces))
+    step = 360.0 / width
+    return ('<VRTDataset rasterXSize="{w}" rasterYSize="{h}"><SRS dataAxisToSRSAxisMapping="2,1">{wkt}</SRS>'
+            '<GeoTransform>-180,{step!r},0,90,0,{neg!r}</GeoTransform>{bands}</VRTDataset>').format(
+                w=width, h=height, wkt=escape(wkt), step=step, neg=-step, bands=''.join(bands))
+
+
+def wms_source(entry, body):
+    """GDAL source of a USGS map server layer.
+
+    The server labels its systems with Earth codes (4326, 32661, 32761) but the
+    coordinates are those of the body, so the label only goes in the request.
+    """
+    kind = entry.get('crs', 'geographic')
+    bounds = entry.get('bounds', _WORLD)
+    step = entry['resolution']
+    if kind == 'geographic':
+        step = math.degrees(step / body_crs.datum(body)[2])
+    width = max(1, int(round((bounds[2] - bounds[0]) / step)))
+    height = max(1, int(round((bounds[1] - bounds[3]) / step)))
+    service = ('<Service name="WMS"><Version>1.1.1</Version><ServerUrl>{url}</ServerUrl><SRS>{srs}</SRS>'
+               '<ImageFormat>image/png</ImageFormat><Transparent>TRUE</Transparent><Layers>{layer}</Layers>'
+               '<Styles></Styles></Service>').format(
+                   url=escape(entry['url']), layer=escape(entry['layer']),
+                   srs={'geographic': 'EPSG:4326', 'north': 'EPSG:32661', 'south': 'EPSG:32761'}[kind])
+    window = _bounds(bounds) + '<SizeX>{}</SizeX><SizeY>{}</SizeY>'.format(width, height)
+    overviews = max(0, int(math.ceil(math.log(max(width, height) / 512.0, 2)))) if max(width, height) > 512 else 0
+    return _document(service, window, body_crs.body_wkt(body, kind), 512,
+                     '<OverviewCount>{}</OverviewCount>'.format(overviews))
+
+
+def source(entry, body):
+    """GDAL data source string of a raster catalogue entry."""
+    if entry['service'] == 'tiles':
+        return tiles_source(entry, body)
+    if entry['service'] == 'wms':
+        return wms_source(entry, body)
+    if entry['service'] == 'cog':
+        return '/vsicurl/' + entry['url']
+    raise ValueError(entry['service'])
+
+
+def layer(entry, body):
+    """Create the raster layer of a catalogue entry (check isValid())."""
+    result = QgsRasterLayer(source(entry, body), entry['name'], 'gdal')
+    if result.isValid() and not result.crs().isValid():
+        result.setCrs(body_crs.body_crs(body))
+    return result
