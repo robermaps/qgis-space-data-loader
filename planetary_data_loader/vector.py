@@ -9,7 +9,8 @@ import re
 import tempfile
 from urllib.parse import urlencode, urljoin
 
-from qgis.core import QgsApplication, QgsProject, QgsVectorFileWriter, QgsVectorLayer
+from qgis.core import (QgsApplication, QgsFeature, QgsGeometry, QgsPointXY, QgsProject, QgsRectangle,
+                       QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 
 from . import crs as body_crs
 from . import net
@@ -103,7 +104,73 @@ def download(entry, body, bbox=None, feedback=None, progress=lambda percent: Non
         if not source.isValid() or source.featureCount() == 0:
             raise net.DownloadError('No features found')
         source.setCrs(body_crs.body_crs(body))
+        if entry['service'] == 'wfs' and source.geometryType() == QgsWkbTypes.GeometryType.PolygonGeometry:
+            source = _split_at_180(source)
         return _save(source, entry)
+
+
+def _whole_ring(ring):
+    """Polygon of a ring whose longitudes jump between -180 and 180, with continuous longitudes."""
+    points, turn = [ring[0]], 0
+    for before, point in zip(ring, ring[1:]):
+        step = point.x() - before.x()
+        turn -= 360 * round(step / 360) if abs(step) > 180 else 0
+        points.append(QgsPointXY(point.x() + turn, point.y()))
+    if abs(points[-1].x() - points[0].x()) > 180:  # goes round the body: it contains a pole
+        pole = 90 if sum(point.y() for point in ring) > 0 else -90
+        points += [QgsPointXY(points[-1].x(), pole), QgsPointXY(points[0].x(), pole), points[0]]
+    return QgsGeometry.fromPolygonXY([points]).makeValid()
+
+
+def _within_180(geometry):
+    """The same area between -180 and 180."""
+    pieces = []
+    for shift in (-720, -360, 0, 360, 720):
+        piece = QgsGeometry(geometry)
+        piece.translate(shift, 0)
+        piece = piece.intersection(QgsGeometry.fromRect(QgsRectangle(-180, -90, 180, 90)))
+        if not piece.isEmpty() and piece.area() > 0:
+            pieces.append(piece)
+    return QgsGeometry.unaryUnion(pieces)
+
+
+def split_outline(geometry):
+    """Outline without the line across the whole map of those that cross the 180 meridian."""
+    polygons = geometry.asMultiPolygon() if geometry.isMultipart() else [geometry.asPolygon()]
+    edges = [(a, b) for rings in polygons for ring in rings for a, b in zip(ring, ring[1:])]
+    if not any(abs(b.x() - a.x()) > 180 for a, b in edges) and geometry.boundingBox().xMaximum() <= 180.001:
+        return geometry
+    parts = []
+    for rings in polygons:
+        part = _within_180(_whole_ring(rings[0]))
+        for ring in rings[1:]:  # holes, but some outlines store another piece as a hole
+            part = part.symDifference(_within_180(_whole_ring(ring)))
+        parts.append(part)
+    result = QgsGeometry.unaryUnion(parts)
+    result.convertGeometryCollectionToSubclass(QgsWkbTypes.GeometryType.PolygonGeometry)
+    result.convertToMultiType()
+    return geometry if result.isEmpty() else result
+
+
+def _split_at_180(source):
+    """Copy of the layer with its outlines cut at the 180 meridian."""
+    result = QgsVectorLayer('MultiPolygon', source.name(), 'memory')
+    result.setCrs(source.crs())
+    result.dataProvider().addAttributes(source.fields().toList())
+    result.updateFields()
+    features = []
+    for feature in source.getFeatures():
+        copy = QgsFeature(result.fields())
+        copy.setAttributes(feature.attributes())
+        if feature.hasGeometry():
+            geometry = split_outline(feature.geometry())
+            geometry.convertToMultiType()
+            copy.setGeometry(geometry)
+        features.append(copy)
+    added, _ = result.dataProvider().addFeatures(features)
+    if not added:
+        raise net.DownloadError('The outlines could not be stored')
+    return result
 
 
 def _save(source, entry):

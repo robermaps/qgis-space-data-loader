@@ -43,6 +43,10 @@ This also gives each body its real size. When the same tiles are loaded as a pla
 
 QGIS measures on one body at a time: the one of the project. Leave the project in the coordinate system of the body you want to measure. The panel does it when *Set the project to the layer's body* is on.
 
+### Layers of the same body that do not match
+
+Each mosaic was made with its own positions of the craters, so two maps of the same body can differ by some kilometres. The gap changes from one area to another and the plugin cannot correct it. On Mercury, the Mariner mosaics are the ones that differ most (up to about 17 km near the south pole). These match within 1 or 2 km: *Messenger Global Mosaic May2016*, the two MESSENGER mosaics of NASA Treks and the polar mosaics of May 2013.
+
 ### Two bodies on one map
 
 Choose **Compare sizes** when the panel asks. The layers stay together on a map in metres (Web Mercator if the project was in degrees), each with its own radius: Mars is 53 % as wide as the Earth, because their radii are 3,396 and 6,378 km.

@@ -12,8 +12,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 try:
     from osgeo import gdal
-    from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsDistanceArea, QgsPointXY,
-                           QgsProject, QgsRectangle)
+    from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsDistanceArea, QgsGeometry,
+                           QgsPointXY, QgsProject, QgsRectangle)
     from qgis.testing import start_app
 except ImportError as error:
     raise unittest.SkipTest('QGIS is not available') from error
@@ -89,6 +89,31 @@ class RasterTest(unittest.TestCase):
 
 
 @LIVE
+class OutlineTest(unittest.TestCase):
+    """Outlines that cross the 180 meridian."""
+
+    def check(self, wkt, area, parts):
+        result = vector.split_outline(QgsGeometry.fromWkt(wkt))
+        self.assertAlmostEqual(result.area(), area, places=6)
+        self.assertEqual(len(result.asGeometryCollection()), parts)
+        self.assertGreaterEqual(result.boundingBox().xMinimum(), -180)
+        self.assertLessEqual(result.boundingBox().xMaximum(), 180)
+        self.assertTrue(result.isGeosValid())
+
+    def test_split(self):
+        """Crossing 180, longitudes up to 360, around a pole, and a piece stored as a hole."""
+        self.check('Polygon((170 0, -170 0, -170 10, 170 10, 170 0))', 200, 2)
+        self.check('Polygon((350 0, 10 0, 10 10, 350 10, 350 0))', 200, 1)
+        self.check('Polygon((-180 80, -90 80, 0 80, 90 80, 180 80, -180 80))', 3600, 1)
+        self.check('Polygon((170 0, -170 0, -170 10, 170 10, 170 0),(178 2, -178 2, -178 4, 178 4, 178 2))', 192, 2)
+        self.check('Polygon((170 0, -170 0, -170 10, 170 10, 170 0),(20 0, 30 0, 30 10, 20 10, 20 0))', 300, 3)
+
+    def test_keep(self):
+        """The others do not change."""
+        whole = QgsGeometry.fromWkt('Polygon((-20 0, 20 0, 20 10, -20 10, -20 0))')
+        self.assertTrue(vector.split_outline(whole).equals(whole))
+
+
 class DownloadTest(unittest.TestCase):
     """Vector downloads and online search."""
 

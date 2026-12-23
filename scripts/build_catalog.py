@@ -130,7 +130,7 @@ USGS_DATASETS = [
 ]
 
 # Mosaics replaced by newer ones, and layers that the server fails to draw (December 2026)
-SKIP = re.compile(r'MDIM20|_warp$|May2013|_v8$|MESSENGER_Mariner|Moon2.5M_Quads|Mercury5M_Quads|Venus5M_Quads|'
+SKIP = re.compile(r'MDIM20|_warp$|(?<!north_)(?<!south_)May2013|^MESSENGER_(north|south)$|_v8$|MESSENGER_Mariner|Moon2.5M_Quads|Mercury5M_Quads|Venus5M_Quads|'
                   r'Ceres_FC_HAMO_SPole')
 
 # Pixel size in metres when the description does not give it (only sets how far tiles are requested)

@@ -2342,22 +2342,22 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_mercury_npole_MESSENGER_north",
+   "id": "usgs_mercury_npole_MESSENGER_north_May2013",
    "body": "mercury",
-   "name": "Messenger North Pole Mosaic",
+   "name": "Messenger North Pole Mosaic May 2013",
    "provider": "usgs",
    "type": "raster",
    "service": "wms",
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_npole.map&",
-   "layer": "MESSENGER_north",
+   "layer": "MESSENGER_north_May2013",
    "crs": "north",
-   "description": "The mosaic is comprised of Messenger and Mariner 10 flyby data by USGS/ASU/NASA. The images were collected with large variations in resolution and with varying lighting conditions. It has been photometrically corrected using a Hapke-Henyey-Greenstein photometric model. Pixel density values are in I/F reflectance units. The darker vertical regions to left and right of center are coverage provided by images near or at the terminator (low Sun). These areas required special processing to retain illuminated features that are otherwise eliminated at incidence angles greater than 90 degrees when the ",
+   "description": "This mosaic was created using MESSENGER orbital images that were released by the Messenger Team in May 2013. The combined basemap is a combination of the following mosaics (1) The 2013-05-10 version of the monochrome global mosaic, made from ACT tiles. (2) An average north polar mosaic from 90N to 82.5N, composed of images from many campaigns, made by C. Ernst. (3) An average south polar mosaic from 90S to 85S, composed of images from the south polar monitoring campaign from the primary mission, made by N. Chabot. To fill in minor nulls, the 2013-05-10 version of the highi global mosaic was un",
    "resolution": 166,
    "bounds": [
-    -1081950.0,
-    1081950.0,
-    1081950.0,
-    -1081950.0
+    -1082000.0,
+    1082000.0,
+    1081750.0,
+    -1081750.0
    ]
   },
   {
@@ -2437,22 +2437,22 @@
    ]
   },
   {
-   "id": "usgs_mercury_spole_MESSENGER_south",
+   "id": "usgs_mercury_spole_MESSENGER_south_May2013",
    "body": "mercury",
-   "name": "Messenger South Pole Mosaic",
+   "name": "Messenger South Pole Mosaic May 2013",
    "provider": "usgs",
    "type": "raster",
    "service": "wms",
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_spole.map&",
-   "layer": "MESSENGER_south",
+   "layer": "MESSENGER_south_May2013",
    "crs": "south",
-   "description": "The mosaic is comprised of Messenger and Mariner 10 flyby data by USGS/ASU/NASA. The images were collected with large variations in resolution and with varying lighting conditions. It has been photometrically corrected using a Hapke-Henyey-Greenstein photometric model. Pixel density values are in I/F reflectance units. The darker vertical regions to left and right of center are coverage provided by images near or at the terminator (low Sun). These areas required special processing to retain illuminated features that are otherwise eliminated at incidence angles greater than 90 degrees when the ",
+   "description": "This mosaic was created using MESSENGER orbital images that were released by the Messenger Team in May 2013. The combined basemap is a combination of the following mosaics (1) The 2013-05-10 version of the monochrome global mosaic, made from ACT tiles. (2) An average north polar mosaic from 90N to 82.5N, composed of images from many campaigns, made by C. Ernst. (3) An average south polar mosaic from 90S to 85S, composed of images from the south polar monitoring campaign from the primary mission, made by N. Chabot. To fill in minor nulls, the 2013-05-10 version of the highi global mosaic was un",
    "resolution": 166,
    "bounds": [
-    -1081950.0,
-    1081950.0,
-    1081950.0,
-    -1081950.0
+    -1082000.0,
+    1082000.0,
+    1081750.0,
+    -1081750.0
    ]
   },
   {
