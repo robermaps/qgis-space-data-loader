@@ -77,7 +77,7 @@
   "ceres": {
    "name": "Ceres",
    "group": "Asteroids",
-   "radius": 470000,
+   "radius": 487300,
    "iau": 200000100
   },
   "vesta": {
@@ -101,7 +101,7 @@
   "eros": {
    "name": "Eros",
    "group": "Asteroids",
-   "radius": 8420,
+   "radius": 17000,
    "iau": 200043300
   },
   "gaspra": {
@@ -967,7 +967,8 @@
     940030.0,
     940030.0,
     -940030.0
-   ]
+   ],
+   "radius": 470000
   },
   {
    "id": "usgs_ceres_simp_cyl_Ceres_FC_global",
@@ -986,25 +987,6 @@
     90.0,
     180,
     -89.99
-   ]
-  },
-  {
-   "id": "usgs_ceres_spole_Ceres_FC_HAMO_SPole",
-   "body": "ceres",
-   "name": "Dawn Ceres FC HAMO SPole",
-   "provider": "usgs",
-   "type": "raster",
-   "service": "wms",
-   "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/ceres_spole.map&",
-   "layer": "Ceres_FC_HAMO_SPole",
-   "crs": "south",
-   "description": "The Dawn framing camera (FC) acquired clear filter images of Ceres with a resolution of about 140 m/pixels during the High Altitude Mapping Orbit (HAMO). DLR ortho-rectified these images and produced polar controlled mosaics of Ceres at 140m/p. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Ceres High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 http://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E. Kersten(1), K.-D. Matz(1), F. Preusker(1),",
-   "resolution": 140.0,
-   "bounds": [
-    -940030.0,
-    940030.0,
-    940030.0,
-    -940030.0
    ]
   },
   {

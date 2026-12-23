@@ -55,11 +55,15 @@ def trek(body_id, text='', bbox=None, feedback=None):
 
 def resolve_trek(entry, feedback=None):
     """Complete a Treks result with the image format and zoom levels of its tiles."""
-    text = net.get(entry['url'] + '/1.0.0/WMTSCapabilities.xml', feedback).decode('utf-8', 'replace')
+    missing = 'NASA Treks lists this product but does not serve its tiles'
+    try:
+        text = net.get(entry['url'] + '/1.0.0/WMTSCapabilities.xml', feedback).decode('utf-8', 'replace')
+    except net.DownloadError as error:
+        raise net.DownloadError('{} ({})'.format(missing, error)) from error
     extension = re.search(r'\{TileCol\}\.(\w+)', text)
     levels = [int(z) for z in re.findall(r'<TileMatrix>\s*<ows:Identifier>(\d+)<', text)]
     if not extension or not levels:
-        raise net.DownloadError('This product has no tiles')
+        raise net.DownloadError(missing)
     return dict(entry, service='tiles', grid='geographic', max_zoom=max(levels),
                 # Treks centres its Titan products on 180 degrees
                 lon_shift=180 if entry['body'] == 'titan' else 0,

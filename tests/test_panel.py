@@ -1,0 +1,172 @@
+"""The panel inside QGIS: adds layers and stores them in a project. Needs a connection.
+
+    PLANETARY_LIVE=1 python3 tests/test_panel.py [folder for pictures]
+"""
+import os
+import sys
+import tempfile
+import time
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+try:
+    from qgis.PyQt.QtCore import QObject, QSize
+    from qgis.PyQt.QtWidgets import QMainWindow
+    from qgis.core import QgsApplication, QgsProject
+    from qgis.gui import QgsMapCanvas, QgsMessageBar
+    from qgis.testing import start_app
+except ImportError as error:
+    raise unittest.SkipTest('QGIS is not available') from error
+
+start_app()
+
+import planetary_data_loader  # noqa: E402
+from planetary_data_loader import crs  # noqa: E402
+from planetary_data_loader.catalog import BODIES, LAYERS  # noqa: E402
+
+ENTRIES = {entry['id']: entry for entry in LAYERS}
+PICTURES = sys.argv.pop() if len(sys.argv) > 1 and os.path.isdir(sys.argv[-1]) else None
+
+
+class Iface(QObject):
+    """The parts of the QGIS interface that the plugin uses."""
+
+
+    def __init__(self):
+        super().__init__()
+        self.window = QMainWindow()
+        self.canvas = QgsMapCanvas(self.window)
+        self.canvas.resize(QSize(700, 420))
+        self.bar = QgsMessageBar(self.window)
+        self.actions = []
+
+    def mainWindow(self):  # noqa: N802
+        return self.window
+
+    def mapCanvas(self):  # noqa: N802
+        return self.canvas
+
+    def messageBar(self):  # noqa: N802
+        return self.bar
+
+    def addToolBarIcon(self, action):  # noqa: N802
+        self.actions.append(action)
+
+    def removeToolBarIcon(self, action):  # noqa: N802
+        self.actions.remove(action)
+
+    def addPluginToMenu(self, name, action):  # noqa: N802
+        self.actions.append(action)
+
+    def removePluginMenu(self, name, action):  # noqa: N802
+        self.actions.remove(action)
+
+    def addDockWidget(self, area, dock):  # noqa: N802
+        self.window.addDockWidget(area, dock)
+
+    def removeDockWidget(self, dock):  # noqa: N802
+        self.window.removeDockWidget(dock)
+
+
+@unittest.skipUnless(os.environ.get('PLANETARY_LIVE'), 'needs PLANETARY_LIVE=1')
+class PanelTest(unittest.TestCase):
+    """The plugin from initGui to unload."""
+
+    def setUp(self):
+        QgsProject.instance().clear()
+        self.iface = Iface()
+        self.plugin = planetary_data_loader.classFactory(self.iface)
+        self.plugin.initGui()
+        self.iface.actions[0].trigger()
+        self.dock = self.plugin.dock
+
+    def tearDown(self):
+        self.plugin.unload()
+        self.assertEqual(self.iface.actions, [])
+        QgsProject.instance().clear()
+
+    def wait(self):
+        """Run the event loop until the background work ends."""
+        limit = time.time() + 60
+        while self.dock.tasks and time.time() < limit:
+            QgsApplication.processEvents()
+            time.sleep(0.02)
+        self.assertFalse(self.dock.tasks, 'timeout')
+
+    def picture(self, name):
+        """Save the map and the panel when a folder was given."""
+        if PICTURES:
+            job_layers = list(reversed(list(QgsProject.instance().mapLayers().values())))
+            self.iface.canvas.setLayers(job_layers)
+            self.iface.canvas.refresh()
+            self.iface.canvas.waitWhileRendering()
+            self.iface.canvas.saveAsImage(os.path.join(PICTURES, name + '_map.png'))
+            self.dock.setFloating(True)
+            self.dock.resize(420, 700)
+            QgsApplication.processEvents()
+            self.dock.grab().save(os.path.join(PICTURES, name + '_panel.png'))
+
+    def test_filter(self):
+        """Filters leave only what matches."""
+        self.dock.filter.setText('phobos viking')
+        self.assertEqual(self.dock.tree.topLevelItemCount(), 1)
+        self.dock.filter.setText('no such layer')
+        self.assertEqual(self.dock.tree.topLevelItemCount(), 0)
+
+    def test_add_and_reload(self):
+        """Two maps and one dataset of Mars line up and survive saving the project."""
+        for key in ('trek_Mars_Viking_MDIM21_ClrMosaic_global_232m', 'opm_mars_hillshade', 'opm_mars_albedo'):
+            self.dock.add(ENTRIES[key])
+            self.wait()
+        project = QgsProject.instance()
+        self.assertEqual(len(project.mapLayers()), 3)
+        self.assertTrue(crs.same_body(project.crs(), BODIES['mars']))
+        self.assertTrue(project.ellipsoid().startswith('PARAMETER:3396190'))
+        self.assertIsNotNone(self.dock.view_bbox(BODIES['mars']))
+        self.assertIsNone(self.dock.view_bbox(BODIES['moon']))
+        self.dock.tree.expandAll()
+        self.picture('mars')
+        path = os.path.join(tempfile.mkdtemp(), 'project.qgz')
+        self.assertTrue(project.write(path))
+        project.clear()
+        self.assertTrue(project.read(path))
+        self.assertEqual(len(project.mapLayers()), 3)
+        for layer in project.mapLayers().values():
+            self.assertTrue(layer.isValid(), layer.name())
+            self.assertTrue(crs.same_body(layer.crs(), BODIES['mars']), layer.name())
+            self.assertTrue(layer.metadata().rights())
+
+    def test_polar_and_other_body(self):
+        """A polar map uses its projection; adding another body moves the project to it."""
+        self.dock.add(ENTRIES['usgs_ceres_npole_Ceres_FC_HAMO_NPole'])
+        self.wait()
+        self.assertFalse(QgsProject.instance().crs().isGeographic())
+        self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['ceres']))
+        self.picture('ceres')
+        self.dock.add(ENTRIES['usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC'])
+        self.wait()
+        self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['pluto']))
+
+    def test_search(self):
+        """A product found online can be added."""
+        self.dock.tabs.setCurrentIndex(1)
+        self.dock.search_body.setCurrentIndex(self.dock.search_body.findData('mars'))
+        self.dock.text.setText('jezero')
+        self.dock.search()
+        self.wait()
+        self.assertGreater(self.dock.results.topLevelItemCount(), 0)
+        for row in range(self.dock.results.topLevelItemCount()):  # some products have no tiles
+            self.dock.results.setCurrentItem(self.dock.results.topLevelItem(row))
+            self.dock.add_selected()
+            self.wait()
+            if QgsProject.instance().mapLayers():
+                break
+        self.assertLess(self.iface.canvas.extent().width(), 90)
+        self.assertEqual(len(QgsProject.instance().mapLayers()), 1)
+        self.picture('search')
+
+
+if __name__ == '__main__':
+    unittest.main()

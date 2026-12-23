@@ -57,8 +57,8 @@ def body_crs(body, kind='geographic'):
     return QgsCoordinateReferenceSystem.fromWkt(body_wkt(body, kind))
 
 
-def body_wkt(body, kind='geographic'):
-    """WKT2 definition of the CRS returned by body_crs()."""
+def body_wkt(body, kind='geographic', scale=1):
+    """WKT2 definition of the CRS returned by body_crs(); scale is the factor at the origin of projected ones."""
     datum_name, ellipsoid, radius = datum(body)
     values = {'name': body['name'], 'datum': datum_name, 'ellipsoid': ellipsoid, 'radius': repr(radius)}
     if kind == 'geographic':
@@ -67,10 +67,10 @@ def body_wkt(body, kind='geographic'):
     return (
         'PROJCRS["{name} (2015) - Sphere / {title}",{base}],CONVERSION["{title}",{method},'
         'PARAMETER["Latitude of natural origin",{lat},{deg}],PARAMETER["Longitude of natural origin",0,{deg}],'
-        'PARAMETER["Scale factor at natural origin",1,SCALEUNIT["unity",1]],'
+        'PARAMETER["Scale factor at natural origin",{scale!r},SCALEUNIT["unity",1]],'
         'PARAMETER["False easting",0,{m}],PARAMETER["False northing",0,{m}]],CS[Cartesian,2],{axes}]'
     ).format(name=body['name'], title=title, base=_BASE.format(keyword='BASEGEOGCRS', **values), method=method,
-             lat=latitude, deg=_DEGREE, m=_METRE, axes=axes.format(_METRE, _DEGREE))
+             lat=latitude, scale=scale, deg=_DEGREE, m=_METRE, axes=axes.format(_METRE, _DEGREE))
 
 
 def same_body(crs, body):
@@ -81,4 +81,9 @@ def same_body(crs, body):
 
 def use_in_project(crs):
     """Set the project CRS and its measuring ellipsoid."""
-    QgsProject.instance().setCrs(crs, True)
+    project = QgsProject.instance()
+    project.setCrs(crs, True)
+    # QGIS 3.44 cannot measure on a sphere given by its IAU code (the result is NaN), only by its radii
+    match = _DATUM.search(_wkt2(crs))
+    if match:
+        project.setEllipsoid('PARAMETER:{0}:{0}'.format(float(match.group(3))))

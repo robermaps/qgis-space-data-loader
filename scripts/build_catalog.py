@@ -38,9 +38,9 @@ BODIES = {
     'mercury': ('Mercury', 'Mercury', 2440530, 19900), 'venus': ('Venus', 'Venus', 6051800, 29900),
     'moon': ('Moon', 'Earth', 1737400, 30100), 'mars': ('Mars', 'Mars', 3396190, 49900),
     'phobos': ('Phobos', 'Mars', 11080, 40100), 'deimos': ('Deimos', 'Mars', 6200, 40200),
-    'ceres': ('Ceres', 'Asteroids', 470000, 200000100), 'vesta': ('Vesta', 'Asteroids', 255000, 200000400),
+    'ceres': ('Ceres', 'Asteroids', 487300, 200000100), 'vesta': ('Vesta', 'Asteroids', 255000, 200000400),
     'bennu': ('Bennu', 'Asteroids', 245, None), 'ryugu': ('Ryugu', 'Asteroids', 448, None),
-    'eros': ('Eros', 'Asteroids', 8420, 200043300), 'gaspra': ('Gaspra', 'Asteroids', 6100, None),
+    'eros': ('Eros', 'Asteroids', 17000, 200043300), 'gaspra': ('Gaspra', 'Asteroids', 6100, None),
     'ida': ('Ida', 'Asteroids', 15650, None), 'itokawa': ('Itokawa', 'Asteroids', 165, None),
     'mathilde': ('Mathilde', 'Asteroids', 26500, None),
     'jupiter': ('Jupiter', 'Jupiter', 71492000, 59900), 'io': ('Io', 'Jupiter', 1821490, 50100),
@@ -129,8 +129,9 @@ USGS_DATASETS = [
     ('mars_hirise_footprints', 'HiRISE observation footprints (equatorial)', 'mars/hirise-observation-footprints-equatorial', 1000, 'NASA/JPL/University of Arizona, PDS ODE'),
 ]
 
-# Mosaics replaced by newer ones, and quad charts that the server fails to draw (December 2026)
-SKIP = re.compile(r'MDIM20|_warp$|May2013|_v8$|MESSENGER_Mariner|Moon2.5M_Quads|Mercury5M_Quads|Venus5M_Quads')
+# Mosaics replaced by newer ones, and layers that the server fails to draw (December 2026)
+SKIP = re.compile(r'MDIM20|_warp$|May2013|_v8$|MESSENGER_Mariner|Moon2.5M_Quads|Mercury5M_Quads|Venus5M_Quads|'
+                  r'Ceres_FC_HAMO_SPole')
 
 # Pixel size in metres when the description does not give it (only sets how far tiles are requested)
 RESOLUTION = {
@@ -138,6 +139,10 @@ RESOLUTION = {
     'io': 1000, 'titan': 351, 'vesta': 60, 'triton': 600, 'enceladus': 100, 'mimas': 216, 'tethys': 250, 'dione': 154,
     'rhea': 417, 'iapetus': 400, 'phoebe': 230, 'phobos': 5, 'deimos': 5, 'bennu': 0.06, 'hyperion': 236,
 }
+
+
+# Radius in metres of the polar maps when the server does not use the one of the IAU code
+SERVER_RADIUS = {'ceres': 470000}
 
 
 def fetch(url):
@@ -187,6 +192,8 @@ def usgs_rasters(path):
             box = re.search(r'<BoundingBox SRS="EPSG:32[67]61"\s+minx="(\S+)" miny="(\S+)" maxx="(\S+)" maxy="(\S+)"', block)
             west, south, east, north = [float(v) for v in box.groups()]
             entry['bounds'] = [west, north, east, south]
+            if body in SERVER_RADIUS:
+                entry['radius'] = SERVER_RADIUS[body]
         if 'kaguya' in (name[1] + description).lower():
             entry['terms'] = 'Contains JAXA/SELENE (Kaguya) data: credit JAXA and check its terms before redistributing'
         entries.append(entry)

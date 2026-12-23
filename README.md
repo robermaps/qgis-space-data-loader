@@ -37,7 +37,8 @@ Tiles are read through GDAL, which uses its own network settings: maps may not l
 python3 scripts/build_catalog.py   # rebuild catalog.json from the services
 python3 scripts/check_sources.py   # request a sample of every layer
 python3 scripts/package.py         # create dist/planetary_data_loader.zip
-python3 -m unittest discover tests # needs the Python of QGIS
+PLANETARY_LIVE=1 python3 tests/test_qgis.py    # with the Python of QGIS
+PLANETARY_LIVE=1 python3 tests/test_panel.py   # the same, with the panel
 ```
 
-License: GPLv3.
+Tested with QGIS 3.44.16 and 4.4.0. License: GPLv3.

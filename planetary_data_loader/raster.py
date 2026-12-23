@@ -79,6 +79,8 @@ def wms_source(entry, body):
     """
     kind = entry.get('crs', 'geographic')
     bounds = entry.get('bounds', _WORLD)
+    # A server that projects with another radius draws the same map at another scale
+    scale = entry['radius'] / body_crs.datum(body)[2] if entry.get('radius') else 1
     step = entry['resolution']
     if kind == 'geographic':
         step = math.degrees(step / body_crs.datum(body)[2])
@@ -91,7 +93,7 @@ def wms_source(entry, body):
                    srs={'geographic': 'EPSG:4326', 'north': 'EPSG:32661', 'south': 'EPSG:32761'}[kind])
     window = _bounds(bounds) + '<SizeX>{}</SizeX><SizeY>{}</SizeY>'.format(width, height)
     overviews = max(0, int(math.ceil(math.log(max(width, height) / 512.0, 2)))) if max(width, height) > 512 else 0
-    return _document(service, window, body_crs.body_wkt(body, kind), 512,
+    return _document(service, window, body_crs.body_wkt(body, kind, scale), 512,
                      '<OverviewCount>{}</OverviewCount>'.format(overviews))
 
 

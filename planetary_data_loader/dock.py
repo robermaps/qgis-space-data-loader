@@ -261,11 +261,18 @@ class PlanetaryDock(QDockWidget):
         body = BODIES[entry['body']]
         if entry['type'] == 'vector':
             self._add_vector(entry, body)
-        elif entry['service'] == 'trek':
-            self._start(entry['name'], lambda feedback, progress: search.resolve_trek(entry, feedback),
-                        lambda result: self._finish(raster.layer(result, body), result))
         else:
-            self._finish(raster.layer(entry, body), entry)
+            self._start(entry['name'], lambda feedback, progress: self._open_raster(entry, body, feedback),
+                        lambda result: self._finish(*result))
+
+    @staticmethod
+    def _open_raster(entry, body, feedback):
+        """Background thread: QGIS reads some tiles to open the layer, which would block the window."""
+        if entry['service'] == 'trek':
+            entry = search.resolve_trek(entry, feedback)
+        layer = raster.layer(entry, body)
+        layer.moveToThread(QgsApplication.instance().thread())
+        return layer, entry
 
     def _add_vector(self, entry, body):
         bbox = None
@@ -314,11 +321,30 @@ class PlanetaryDock(QDockWidget):
             canvas.setDestinationCrs(layer.crs())
             canvas.setExtent(layer.extent())
             canvas.refresh()
+        self._zoom(layer, entry)
         if change and others:
             self._message(self.tr('The project now uses the coordinate system of {}. Layers of other bodies '
                                   'cannot be drawn with it.').format(body['name']), True)
         else:
             self._message(self.tr('Added {}').format(layer.name()))
+
+    def _zoom(self, layer, entry):
+        """Show the area of a product found online: most of them are small regions."""
+        if entry['service'] == 'cog':
+            source, extent = layer.crs(), layer.extent()
+        elif entry.get('extent'):
+            source, extent = crs.body_crs(BODIES[entry['body']]), QgsRectangle(*entry['extent'])
+        else:
+            return
+        canvas = self.iface.mapCanvas()
+        target = canvas.mapSettings().destinationCrs()
+        if not crs.same_body(target, BODIES[entry['body']]):
+            return
+        try:
+            canvas.setExtent(QgsCoordinateTransform(source, target, QgsProject.instance()).transformBoundingBox(extent))
+        except QgsCsException:
+            return
+        canvas.refresh()
 
     # Background work and messages
 

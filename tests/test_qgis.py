@@ -11,7 +11,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 try:
-    from qgis.core import (QgsCoordinateTransform, QgsDistanceArea, QgsPointXY, QgsProject, QgsRectangle)
+    from osgeo import gdal
+    from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsDistanceArea, QgsPointXY,
+                           QgsProject, QgsRectangle)
     from qgis.testing import start_app
 except ImportError as error:
     raise unittest.SkipTest('QGIS is not available') from error
@@ -36,7 +38,7 @@ class CrsTest(unittest.TestCase):
                     system = crs.body_crs(body, kind)
                     self.assertTrue(system.isValid())
                     self.assertTrue(crs.same_body(system, body))
-            self.assertLess(abs(crs.datum(body)[2] / body['radius'] - 1), 0.25, key)
+            self.assertLess(abs(crs.datum(body)[2] / body['radius'] - 1), 0.02, key)
 
     def test_transform_and_distance(self):
         """One degree of longitude on the equator of Mars, in each system."""
@@ -68,9 +70,10 @@ class RasterTest(unittest.TestCase):
         for entry in LAYERS:
             if entry['type'] == 'raster':
                 with self.subTest(entry['id']):
-                    layer = raster.layer(entry, BODIES[entry['body']])
-                    self.assertTrue(layer.isValid())
-                    self.assertTrue(crs.same_body(layer.crs(), BODIES[entry['body']]))
+                    dataset = gdal.Open(raster.source(entry, BODIES[entry['body']]))
+                    self.assertIsNotNone(dataset)
+                    system = QgsCoordinateReferenceSystem.fromWkt(dataset.GetProjection())
+                    self.assertTrue(crs.same_body(system, BODIES[entry['body']]))
 
     @LIVE
     def test_pixels(self):

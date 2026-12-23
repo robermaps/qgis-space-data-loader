@@ -48,8 +48,8 @@ def check(entry):
                 problem = None
                 if entry['type'] == 'raster' and not kind.startswith('image/'):
                     problem = 'not an image: ' + kind
-                elif size < 100:
-                    problem = 'empty answer'
+                elif size < (1500 if entry['service'] == 'wms' else 100):  # an image without content
+                    problem = 'empty answer ({} bytes)'.format(size)
             except OSError as error:
                 problem = str(error)
             if not problem:
