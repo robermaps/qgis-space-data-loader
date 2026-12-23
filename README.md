@@ -1,6 +1,6 @@
 # Planetary Data Loader
 
-QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3.34 or later and in QGIS 4.
+QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3 (3.34 or later) and in QGIS 4.
 
 It replaces [OpenPlanetary Tile Loader](https://github.com/robermaps/optileloader) and [OpenPlanetaryMap Tile Loader](https://github.com/robermaps/opmtileloader).
 
@@ -10,7 +10,8 @@ Open the panel from the toolbar or from *Plugins > Planetary Data Loader*, pick 
 
 - **Catalogue** lists the bundled layers by body and provider.
 - **Online search** finds more products in NASA Treks and in the USGS STAC catalogue.
-- **Set the project to the layer's body** gives the project the coordinate system and ellipsoid of the body. Layers of different bodies cannot share a map.
+- **Set the project to the layer's body** gives the project the coordinate system and ellipsoid of the body, so QGIS measures on it.
+- If the project already shows another body, the panel asks what to do: hide those layers, compare sizes on the same map, start a new project or cancel.
 - Vector datasets are saved as GeoPackage in the QGIS profile, in the `planetary_data_loader` folder. Large ones can be limited to the map view.
 
 ## Sources
@@ -23,11 +24,41 @@ Open the panel from the toolbar or from *Plugins > Planetary Data Loader*, pick 
 | [USGS STAC](https://stac.astrogeology.usgs.gov/) | Elevation models and orthoimages | CC0-1.0 |
 | [Murray Lab](https://murray-lab.caltech.edu/CTX/) | Mars CTX mosaic (beta01), hosted by Esri | Free use with credit |
 
-Each layer keeps its credit and terms in the layer metadata. Check them before you publish a map. This plugin is not affiliated with any of these organisations.
+Each layer keeps its credit and terms in the layer metadata. Check them before you publish a map:
 
-## Coordinates
+- OpenPlanetaryMap publishes no licence: ask OpenPlanetary before you redistribute its maps.
+- The lunar maps made with Kaguya (SELENE) data also need a credit to JAXA, and its terms apply.
+
+Some products that the NASA Treks search returns have no map tiles. The panel tells you when you try to add one.
+
+This plugin is not affiliated with any of these organisations.
+
+## Coordinates and sizes
 
 Every layer uses the sphere of its own body, with the IAU_2015 code when it exists. Map services usually label planetary coordinates with Earth codes such as EPSG:4326 or EPSG:3857; the plugin corrects that, so distances and areas are those of the body. The Titan mosaics of NASA Treks, centred on 180°, are recentred on 0°.
+
+This also gives each body its real size. When the same tiles are loaded as a plain XYZ layer, Mars fills the same square as the Earth and its distances come out almost double.
+
+### Measuring
+
+QGIS measures on one body at a time: the one of the project. Leave the project in the coordinate system of the body you want to measure. The panel does it when *Set the project to the layer's body* is on.
+
+### Two bodies on one map
+
+Choose **Compare sizes** when the panel asks. The layers stay together on a map in metres (Web Mercator if the project was in degrees), each with its own radius: Mars is 53 % as wide as the Earth, because their radii are 3,396 and 6,378 km.
+
+- Compare widths at the equator only. The Mercator projection enlarges everything towards the poles, and by a different amount on each body.
+- The position of one body over another means nothing. They only share the point 0°, 0°.
+- Polar maps use another projection and are not comparable with the rest.
+- Do not measure one body while the project is set to another.
+
+### "No transform available" messages
+
+No real conversion exists between the coordinates of two bodies, and QGIS shows an error each time it looks for one. The plugin stores in the project how to place each body next to the others (metres stay metres, and degrees stay degrees), so these errors do not appear while you work. The stored rules are listed in *Project > Properties > Transformations*.
+
+QGIS 3.44 still shows the message when it opens a saved project, because it checks the layers before it reads those rules. It does not affect the map or the measurements. QGIS 4.4 does not show it. Layers of other bodies that you add without the plugin can also cause it.
+
+## Network
 
 Tiles are read through GDAL, which uses its own network settings: maps may not load behind a proxy that is only configured in QGIS.
 
@@ -41,4 +72,4 @@ PLANETARY_LIVE=1 python3 tests/test_qgis.py    # with the Python of QGIS
 PLANETARY_LIVE=1 python3 tests/test_panel.py   # the same, with the panel
 ```
 
-Tested with QGIS 3.44.16 and 4.4.0. License: GPLv3.
+Tested with QGIS 3.44.16 and 4.4.0 on macOS. It should work from QGIS 3.34, but that version has not been tested. License: GPLv3.

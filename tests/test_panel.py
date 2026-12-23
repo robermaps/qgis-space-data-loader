@@ -2,6 +2,7 @@
 
     PLANETARY_LIVE=1 python3 tests/test_panel.py [folder for pictures]
 """
+import math
 import os
 import sys
 import tempfile
@@ -15,8 +16,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
     from qgis.PyQt.QtCore import QObject, QSize, QTimer
     from qgis.PyQt.QtWidgets import QMainWindow
-    from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsDistanceArea, QgsProject,
-                           QgsRasterLayer)
+    from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
+                           QgsDistanceArea, QgsPointXY, QgsProject, QgsRasterLayer)
     from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas, QgsMessageBar
     from qgis.testing import start_app
 except ImportError as error:
@@ -72,6 +73,7 @@ class Iface(QObject):
 
     def newProject(self, ask):  # noqa: N802
         QgsProject.instance().clear()
+        QgsProject.instance().setCrs(QgsCoordinateReferenceSystem('EPSG:4326'), True)
         return True
 
     def mainWindow(self):  # noqa: N802
@@ -108,7 +110,7 @@ class PanelTest(unittest.TestCase):
 
     def setUp(self):
         QgsProject.instance().clear()
-        self.errors, self.drawn, self.saving = [], set(), False
+        self.errors = []
         QgsApplication.messageLog().messageReceived.connect(self.log)
         self.iface = Iface()
         self.plugin = planetary_data_loader.classFactory(self.iface)
@@ -127,13 +129,6 @@ class PanelTest(unittest.TestCase):
     def log(self, text, *_):
         """Collect the messages about impossible transformations."""
         if 'create transform' in text:
-            if Qgis.versionInt() < 40000:
-                # QGIS 3.44 complains by itself the first time it draws any CRS outside the Earth and
-                # when it saves its layers (QgsRenderContext, QgsMapLayer::wgs84Extent)
-                system = QgsProject.instance().crs().toWkt()
-                if self.saving or (' and :' in text and system not in self.drawn):
-                    self.drawn.add(system)
-                    return
             where = ' < '.join('{}:{}'.format(f.name, f.lineno) for f in traceback.extract_stack()[-6:-1])
             self.errors.append(text + ' | ' + where)
 
@@ -191,10 +186,12 @@ class PanelTest(unittest.TestCase):
         self.dock.tree.expandAll()
         self.picture('mars')
         path = os.path.join(tempfile.mkdtemp(), 'project.qgz')
-        self.saving = True
         self.assertTrue(project.write(path))
         project.clear()
+        before = list(self.errors)
         self.assertTrue(project.read(path))
+        if Qgis.versionInt() < 40000:  # it looks for the Earth extent of each layer before loading the operations
+            self.errors = before
         self.assertEqual(len(project.mapLayers()), 3)
         for layer in project.mapLayers().values():
             self.assertTrue(layer.isValid(), layer.name())
@@ -219,8 +216,8 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(len(QgsProject.instance().mapLayers()), count)
             self.assertTrue(QgsProject.instance().ellipsoid().startswith('PARAMETER:'))
 
-    def test_earth_project(self):
-        """A project that already shows the Earth."""
+    def earth(self):
+        """Add a small layer of the Earth."""
         path = os.path.join(tempfile.mkdtemp(), 'earth.asc')
         with open(path, 'w', encoding='utf-8') as grid:
             grid.write('ncols 2\nnrows 2\nxllcorner -10\nyllcorner 30\ncellsize 5\n1 2\n3 4\n')
@@ -228,6 +225,41 @@ class PanelTest(unittest.TestCase):
         earth.setCrs(QgsCoordinateReferenceSystem('EPSG:4326'))
         QgsProject.instance().addMapLayer(earth)
         self.wait()
+
+    def test_compare_sizes(self):
+        """Mars next to the Earth: metres stay metres, in maps in metres and in degrees."""
+        self.earth()
+        self.answer('Compare sizes')
+        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.wait()
+        self.answer('Compare sizes')
+        self.dock.add(ENTRIES['trek_LRO_WAC_Mosaic_Global_303ppd_v02'])
+        self.wait()
+        project = QgsProject.instance()
+        self.assertEqual(project.crs().authid(), 'EPSG:3857')
+        half = {'mars': 3396190 * math.pi, 'moon': 1737400 * math.pi}
+        for layer in project.mapLayers().values():
+            for body, expected in half.items():
+                if crs.same_body(layer.crs(), BODIES[body]):
+                    move = QgsCoordinateTransform(layer.crs(), project.crs(), project)
+                    x = layer.extent().xMaximum()
+                    self.assertAlmostEqual(move.transform(QgsPointXY(x, 0)).x() / expected, 1, places=6)
+        self.iface.canvas.zoomToFullExtent()
+        self.picture('compare')
+
+    def test_change_project_by_hand(self):
+        """The user moves a project with a planet to the usual systems of the Earth."""
+        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.wait()
+        self.dock.add(ENTRIES['trek_Mars_Viking_MDIM21_ClrMosaic_global_232m'])
+        self.wait()
+        for code in ('EPSG:3857', 'EPSG:4326'):
+            QgsProject.instance().setCrs(QgsCoordinateReferenceSystem(code), True)
+            self.wait()
+
+    def test_earth_project(self):
+        """A project that already shows the Earth."""
+        self.earth()
         self.answer('Hide those layers')
         self.dock.add(ENTRIES['opm_moon_albedo'])
         self.wait()

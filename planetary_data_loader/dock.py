@@ -259,13 +259,14 @@ class PlanetaryDock(QDockWidget):
     def add(self, entry):
         """Add an entry to the project, downloading it first if needed."""
         body = BODIES[entry['body']]
-        if not self._make_room(body):
+        use_body = self._make_room(body)
+        if use_body is None:
             return
         if entry['type'] == 'vector':
-            self._add_vector(entry, body)
+            self._add_vector(entry, body, use_body)
         else:
             self._start(entry['name'], lambda feedback, progress: self._open_raster(entry, body, feedback),
-                        lambda result: self._finish(*result))
+                        lambda result: self._finish(*result, use_body))
 
     @staticmethod
     def _open_raster(entry, body, feedback):
@@ -276,7 +277,7 @@ class PlanetaryDock(QDockWidget):
         layer.moveToThread(QgsApplication.instance().thread())
         return layer, entry
 
-    def _add_vector(self, entry, body):
+    def _add_vector(self, entry, body, use_body):
         bbox = None
         if entry.get('large'):
             box = QMessageBox(self)
@@ -296,9 +297,9 @@ class PlanetaryDock(QDockWidget):
         suffix = ' ({})'.format(self.tr('map view')) if bbox else ''
         self._start(entry['name'],
                     lambda feedback, progress: vector.download(entry, body, bbox, feedback, progress),
-                    lambda path: self._finish(vector.layer(path, entry, suffix), entry))
+                    lambda path: self._finish(vector.layer(path, entry, suffix), entry, use_body))
 
-    def _finish(self, layer, entry):
+    def _finish(self, layer, entry, use_body):
         if not layer.isValid():
             self._message(self.tr('Could not open {}. The service may be down.').format(entry['name']), True)
             return
@@ -311,10 +312,11 @@ class PlanetaryDock(QDockWidget):
         metadata.setLicenses([entry.get('terms') or PROVIDERS[entry['provider']]['terms']])
         layer.setMetadata(metadata)
         project = QgsProject.instance()
-        change = self.project_crs.isChecked() and not crs.same_body(project.crs(), body)
-        if self.project_crs.isChecked() and entry.get('crs') in ('north', 'south'):
+        change = use_body and not crs.same_body(project.crs(), body)
+        if use_body and entry.get('crs') in ('north', 'south'):
             change = change or project.crs() != layer.crs()
         canvas = self.iface.mapCanvas()
+        crs.relate(layer.crs())
         if change:  # before adding the layer, or QGIS tries to draw it on the previous body
             crs.use_in_project(layer.crs())
             canvas.setDestinationCrs(layer.crs())
@@ -325,8 +327,8 @@ class PlanetaryDock(QDockWidget):
         if crs.same_body(project.crs(), body):
             self._message(self.tr('Added {}').format(layer.name()))
         else:
-            self._message(self.tr('Added {}, but the project uses the coordinate system of another body and '
-                                  'cannot draw it.').format(layer.name()), True)
+            self._message(self.tr('Added {}. The project uses the coordinate system of another body, so do not '
+                                  'measure this one.').format(layer.name()), True)
 
     def _other_bodies(self, body):
         """Layer tree nodes of the visible layers that belong to other bodies."""
@@ -339,15 +341,22 @@ class PlanetaryDock(QDockWidget):
         return nodes
 
     def _make_room(self, body):
-        """Ask what to do with the layers of other bodies; False if the user cancels."""
-        others = self._other_bodies(body) if self.project_crs.isChecked() else []
+        """Ask what to do with the layers of other bodies.
+
+        True to move the project to the body, False to leave it as it is and None to cancel.
+        """
+        if not self.project_crs.isChecked():
+            return False
+        others = self._other_bodies(body)
         if not others:
             return True
         box = QMessageBox(self)
         box.setWindowTitle('Planetary Data Loader')
-        box.setText(self.tr('This project shows layers of other bodies, and QGIS cannot draw two bodies on one map.'))
+        box.setText(self.tr('This project shows layers of other bodies, and a map can only measure one body.'))
         box.setInformativeText('\n'.join(node.name() for node in others[:5]) + ('\n...' if len(others) > 5 else ''))
         hide = box.addButton(self.tr('Hide those layers'), QMessageBox.ButtonRole.AcceptRole)
+        compare = box.addButton(self.tr('Compare sizes'), QMessageBox.ButtonRole.AcceptRole)
+        compare.setToolTip(self.tr('Keep all the layers, in metres, on a Mercator map'))
         new = box.addButton(self.tr('New project'), QMessageBox.ButtonRole.ActionRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.exec()
@@ -355,7 +364,14 @@ class PlanetaryDock(QDockWidget):
             for node in others:
                 node.setItemVisibilityChecked(False)
             return True
-        return box.clickedButton() == new and self.iface.newProject(True)
+        if box.clickedButton() == compare:
+            if QgsProject.instance().crs().isGeographic():  # degrees hide the size of the bodies
+                for node in others:
+                    crs.relate(node.layer().crs())
+                crs.use_earth_mercator()
+                self.iface.mapCanvas().zoomToFullExtent()
+            return False
+        return True if box.clickedButton() == new and self.iface.newProject(True) else None
 
     def _settle(self, layer_id, entry, change):
         """Last adjustments of the project and the view after adding a layer."""

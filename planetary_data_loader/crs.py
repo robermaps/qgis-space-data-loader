@@ -7,9 +7,12 @@ accepts transformations between layers of one body.
 """
 import re
 
-from qgis.core import Qgis, QgsCoordinateReferenceSystem, QgsProject
+from qgis.core import Qgis, QgsCoordinateReferenceSystem, QgsEllipsoidUtils, QgsProject
 
 _DATUM = re.compile(r'DATUM\["([^"]+)",\s*ELLIPSOID\["([^"]+)",\s*([0-9.]+)')
+
+# Works too for the WGS 84 ensemble, which has no DATUM
+_RADIUS = re.compile(r'ELLIPSOID\["[^"]+",\s*([0-9.]+)')
 
 _BASE = ('{keyword}["{name} (2015) - Sphere / Ocentric",DATUM["{datum}",ELLIPSOID["{ellipsoid}",{radius},0,'
          'LENGTHUNIT["metre",1]]],PRIMEM["Reference Meridian",0,ANGLEUNIT["degree",0.0174532925199433]]')
@@ -31,6 +34,10 @@ _PROJECTIONS = {
 }
 
 
+# Offset of the IAU_2015 codes on the sphere
+_CODES = {'geographic': 0, 'mercator': 90}
+
+
 def _wkt2(crs):
     variant = Qgis.CrsWktVariant.Preferred if hasattr(Qgis, 'CrsWktVariant') \
         else QgsCoordinateReferenceSystem.WktVariant.WKT_PREFERRED
@@ -50,8 +57,8 @@ def datum(body):
 
 def body_crs(body, kind='geographic'):
     """CRS of the body; kind is geographic, mercator, north or south."""
-    if kind == 'geographic' and body.get('iau'):
-        crs = QgsCoordinateReferenceSystem('IAU_2015:{}'.format(body['iau']))
+    if kind in _CODES and body.get('iau'):
+        crs = QgsCoordinateReferenceSystem('IAU_2015:{}'.format(body['iau'] + _CODES[kind]))
         if crs.isValid():
             return crs
     return QgsCoordinateReferenceSystem.fromWkt(body_wkt(body, kind))
@@ -63,6 +70,10 @@ def body_wkt(body, kind='geographic', scale=1):
     values = {'name': body['name'], 'datum': datum_name, 'ellipsoid': ellipsoid, 'radius': repr(radius)}
     if kind == 'geographic':
         return _BASE.format(keyword='GEOGCRS', **values) + _LATLON
+    if kind == 'mercator' and body.get('iau'):
+        crs = QgsCoordinateReferenceSystem('IAU_2015:{}'.format(body['iau'] + _CODES[kind]))
+        if crs.isValid():
+            return _wkt2(crs)
     title, method, latitude, axes = _PROJECTIONS[kind]
     return (
         'PROJCRS["{name} (2015) - Sphere / {title}",{base}],CONVERSION["{title}",{method},'
@@ -79,6 +90,69 @@ def same_body(crs, body):
     return bool(match) and abs(float(match.group(3)) - datum(body)[2]) < 1
 
 
+def _radius(crs):
+    match = _RADIUS.search(_wkt2(crs)) if crs.isValid() else None
+    return float(match.group(1)) if match else None
+
+
+def _definition(crs):
+    """PROJ definition of a projected CRS as a pipeline step."""
+    unused = ('+type=crs', '+no_defs', '+wktext', '+nadgrids=@null')
+    return ' '.join(part for part in crs.toProj().split() if part not in unused)
+
+
+def _operation(source, target):
+    """PROJ operation between systems of different bodies, where no real one exists.
+
+    Metres stay metres, so projected maps of two bodies keep their relative size, and
+    degrees stay degrees. Degrees and metres are related with the sphere of the body
+    in degrees or, if that side is only the reference of the Earth, of the other one.
+    """
+    if source.isGeographic() == target.isGeographic():
+        return '+proj=noop'
+    degrees, metres = (source, target) if source.isGeographic() else (target, source)
+    if abs(_radius(degrees) - 6378137) < 1:
+        projection = _definition(metres)
+    else:
+        projection = '+proj=merc +R={!r}'.format(_radius(degrees))
+    if source.isGeographic():
+        return '+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step ' + projection
+    return '+proj=pipeline +step +inv {} +step +proj=unitconvert +xy_in=rad +xy_out=deg'.format(projection)
+
+
+def relate(crs):
+    """Tell the project how to place crs next to the systems of other bodies.
+
+    Otherwise QGIS draws them untransformed anyway, but with an error for each pair,
+    and QGIS 3.44 also compares every system with the reference of the Earth.
+    """
+    project = QgsProject.instance()
+    layers = [layer.crs() for layer in project.mapLayers().values() if layer.crs().isValid()]
+    systems = [QgsCoordinateReferenceSystem('EPSG:4326'), QgsCoordinateReferenceSystem('EPSG:3857'), project.crs()]
+    systems = [system for system in systems + layers + [crs] if system.isValid() and _radius(system)]
+    planets = [system for system in layers + [crs] if _radius(system) and abs(_radius(system) - 6378137) > 1]
+    if Qgis.versionInt() < 40000:
+        # Without a code, these can hide other pairs in the sorted list of QGIS 4, which does not need them
+        names = {'EPSG:7030', project.ellipsoid()}
+        names.update('PARAMETER:{0}:{0}'.format(_radius(system)) for system in planets)
+        spheres = [QgsEllipsoidUtils.ellipsoidParameters(name).crs for name in names]
+        systems += [sphere for sphere in spheres if sphere.isValid() and _radius(sphere)]
+        planets += [sphere for sphere in spheres if sphere.isValid() and _radius(sphere)]
+    pairs = [(planet, system) for planet in planets for system in systems
+             if abs(_radius(system) - _radius(planet)) >= 1]
+    context = project.transformContext()
+    if all(context.hasTransform(*pair) for pair in pairs):
+        return
+    # A pair can also be hidden by systems without a code; the other direction makes it visible
+    for _ in range(4):
+        for source, target in pairs:
+            if not context.hasTransform(source, target):
+                # Without fallback: near the poles QGIS would look for a real operation again
+                context.addCoordinateOperation(source, target, _operation(source, target), False)
+        pairs = [(target, source) for source, target in pairs]
+    project.setTransformContext(context)
+
+
 def use_in_project(crs):
     """Set the project CRS and its measuring ellipsoid."""
     project = QgsProject.instance()
@@ -86,6 +160,13 @@ def use_in_project(crs):
     project.setEllipsoid('NONE')
     project.setCrs(crs, False)
     fix_ellipsoid()
+
+
+def use_earth_mercator():
+    """Set the usual web map system, where bodies side by side keep their size in metres."""
+    project = QgsProject.instance()
+    project.setEllipsoid('NONE')
+    project.setCrs(QgsCoordinateReferenceSystem('EPSG:3857'), True)
 
 
 def fix_ellipsoid():
