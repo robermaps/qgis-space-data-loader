@@ -49,6 +49,7 @@ Choose **Compare sizes** when the panel asks. The layers stay together on a map 
 
 - Compare widths at the equator only. The Mercator projection enlarges everything towards the poles, and by a different amount on each body.
 - The position of one body over another means nothing. They only share the point 0°, 0°.
+- Maps in degrees are cut at latitude 85°, like the Mercator maps, because they would stretch without end towards the poles. This also applies to the layers that were already on the map: add them again if you need the poles.
 - Polar maps use another projection and are not comparable with the rest.
 - Do not measure one body while the project is set to another.
 

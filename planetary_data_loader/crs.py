@@ -90,6 +90,11 @@ def same_body(crs, body):
     return bool(match) and abs(float(match.group(3)) - datum(body)[2]) < 1
 
 
+def is_mercator(crs):
+    """True for the projection of the usual web maps, on any body."""
+    return crs.isValid() and '+proj=merc ' in crs.toProj()
+
+
 def _radius(crs):
     match = _RADIUS.search(_wkt2(crs)) if crs.isValid() else None
     return float(match.group(1)) if match else None

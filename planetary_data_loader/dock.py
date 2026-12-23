@@ -5,7 +5,7 @@ from qgis.PyQt.QtCore import QTimer, Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QDockWidget, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
                                  QPushButton, QSplitter, QTabWidget, QTextBrowser, QTreeWidget, QTreeWidgetItem,
                                  QVBoxLayout, QWidget)
-from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransform, QgsCsException, QgsFeedback, QgsProject,
+from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransform, QgsCsException, QgsFeedback, QgsMapLayerType, QgsProject,
                        QgsRectangle, QgsTask)
 
 from . import crs, net, raster, search, vector
@@ -259,21 +259,23 @@ class PlanetaryDock(QDockWidget):
     def add(self, entry):
         """Add an entry to the project, downloading it first if needed."""
         body = BODIES[entry['body']]
-        use_body = self._make_room(body)
-        if use_body is None:
+        choice = self._make_room(body)
+        if choice is None:
             return
+        use_body = choice == 'body'
         if entry['type'] == 'vector':
             self._add_vector(entry, body, use_body)
         else:
-            self._start(entry['name'], lambda feedback, progress: self._open_raster(entry, body, feedback),
+            square = choice == 'compare' and crs.is_mercator(QgsProject.instance().crs())
+            self._start(entry['name'], lambda feedback, progress: self._open_raster(entry, body, square, feedback),
                         lambda result: self._finish(*result, use_body))
 
     @staticmethod
-    def _open_raster(entry, body, feedback):
+    def _open_raster(entry, body, square, feedback):
         """Background thread: QGIS reads some tiles to open the layer, which would block the window."""
         if entry['service'] == 'trek':
             entry = search.resolve_trek(entry, feedback)
-        layer = raster.layer(entry, body)
+        layer = raster.layer(entry, body, square)
         layer.moveToThread(QgsApplication.instance().thread())
         return layer, entry
 
@@ -343,13 +345,14 @@ class PlanetaryDock(QDockWidget):
     def _make_room(self, body):
         """Ask what to do with the layers of other bodies.
 
-        True to move the project to the body, False to leave it as it is and None to cancel.
+        Returns 'body' to move the project to the body, 'compare' to keep all the bodies on the
+        map, 'keep' to leave the project as it is and None to cancel.
         """
         if not self.project_crs.isChecked():
-            return False
+            return 'keep'
         others = self._other_bodies(body)
         if not others:
-            return True
+            return 'body'
         box = QMessageBox(self)
         box.setWindowTitle('Planetary Data Loader')
         box.setText(self.tr('This project shows layers of other bodies, and a map can only measure one body.'))
@@ -363,15 +366,22 @@ class PlanetaryDock(QDockWidget):
         if box.clickedButton() == hide:
             for node in others:
                 node.setItemVisibilityChecked(False)
-            return True
+            return 'body'
         if box.clickedButton() == compare:
-            if QgsProject.instance().crs().isGeographic():  # degrees hide the size of the bodies
+            project = QgsProject.instance()
+            degrees = project.crs().isGeographic()
+            if degrees:  # degrees hide the size of the bodies
                 for node in others:
                     crs.relate(node.layer().crs())
                 crs.use_earth_mercator()
+            if crs.is_mercator(project.crs()):
+                for node in others:
+                    if node.layer().type() == QgsMapLayerType.RasterLayer:
+                        raster.cut_poles(node.layer())
+            if degrees:
                 self.iface.mapCanvas().zoomToFullExtent()
-            return False
-        return True if box.clickedButton() == new and self.iface.newProject(True) else None
+            return 'compare'
+        return 'body' if box.clickedButton() == new and self.iface.newProject(True) else None
 
     def _settle(self, layer_id, entry, change):
         """Last adjustments of the project and the view after adding a layer."""

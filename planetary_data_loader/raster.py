@@ -7,11 +7,15 @@ CRS explicitly, and the definition is stored in the project file.
 import math
 from xml.sax.saxutils import escape  # nosec B406 - only escapes text, parses nothing
 
-from qgis.core import QgsRasterLayer
+from osgeo import gdal
+from qgis.core import QgsDataProvider, QgsProject, QgsRasterLayer
 
 from . import crs as body_crs
 
 USER_AGENT = 'QGIS-Planetary-Data-Loader/1.0'
+
+# Latitude where the Mercator map of a sphere is square
+MERCATOR_LIMIT = math.degrees(math.atan(math.sinh(math.pi)))
 
 # Bounds of the tile grids in degrees; projected bounds come from the radius
 _WORLD = (-180.0, 90.0, 180.0, -90.0)
@@ -108,9 +112,47 @@ def source(entry, body):
     raise ValueError(entry['service'])
 
 
-def layer(entry, body):
-    """Create the raster layer of a catalogue entry (check isValid())."""
+def _without_poles(layer):
+    """GDAL source of what a square Mercator map shows, for a layer in degrees made by this plugin.
+
+    Up to the pole the map would be stretched without end, much taller than those of other bodies.
+    None if there is nothing to cut.
+    """
+    box = layer.extent()
+    top, bottom = min(box.yMaximum(), MERCATOR_LIMIT), max(box.yMinimum(), -MERCATOR_LIMIT)
+    if not layer.crs().isGeographic() or not layer.source().startswith(('<', '/vsicurl/')) or top <= bottom \
+            or (top == box.yMaximum() and bottom == box.yMinimum()):
+        return None
+    dataset = gdal.Open(layer.source())
+    if dataset is None:
+        return None
+    window = [box.xMinimum(), top, box.xMaximum(), bottom]
+    part = gdal.Translate('', dataset, options=gdal.TranslateOptions(format='VRT', projWin=window))
+    return part.GetMetadata('xml:VRT')[0] if part else None
+
+
+def cut_poles(layer):
+    """Cut a layer of the project at the latitude where the Mercator map is square."""
+    definition = _without_poles(layer)
+    if not definition:
+        return
+    crs, metadata = layer.crs(), layer.metadata().clone()
+    options = QgsDataProvider.ProviderOptions()
+    options.transformContext = QgsProject.instance().transformContext()
+    layer.setDataSource(definition, layer.name(), 'gdal', options, False)
+    if layer.crs() != crs:
+        layer.setCrs(crs)
+    layer.setMetadata(metadata)
+
+
+def layer(entry, body, square=False):
+    """Create the raster layer of a catalogue entry (check isValid()); square cuts it like a Mercator map."""
     result = QgsRasterLayer(source(entry, body), entry['name'], 'gdal')
     if result.isValid() and not result.crs().isValid():
         result.setCrs(body_crs.body_crs(body))
+    definition = _without_poles(result) if square and result.isValid() else None
+    if definition:
+        crs, result = result.crs(), QgsRasterLayer(definition, entry['name'], 'gdal')
+        if result.crs() != crs:
+            result.setCrs(crs)
     return result

@@ -244,8 +244,39 @@ class PanelTest(unittest.TestCase):
                     move = QgsCoordinateTransform(layer.crs(), project.crs(), project)
                     x = layer.extent().xMaximum()
                     self.assertAlmostEqual(move.transform(QgsPointXY(x, 0)).x() / expected, 1, places=6)
+        for layer in project.mapLayers().values():
+            if layer.name() != 'Earth':  # square, also the one in degrees, with its credit and system
+                box = QgsCoordinateTransform(layer.crs(), project.crs(), project).transformBoundingBox(layer.extent())
+                self.assertAlmostEqual(box.height() / box.width(), 1, places=3)
+                self.assertTrue(layer.metadata().rights())
         self.iface.canvas.zoomToFullExtent()
         self.picture('compare')
+
+    def test_compare_with_degrees(self):
+        """A map in degrees that was already there is cut like the new one."""
+        self.dock.add(ENTRIES['trek_Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m'])
+        self.wait()
+        venus = list(QgsProject.instance().mapLayers().values())[0]
+        self.assertAlmostEqual(venus.extent().yMaximum(), 90, places=1)
+        self.answer('Compare sizes')
+        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.wait()
+        self.assertAlmostEqual(venus.extent().yMaximum(), 85.05, places=1)
+        self.assertTrue(crs.same_body(venus.crs(), BODIES['venus']))
+        self.assertTrue(venus.metadata().rights())
+        self.picture('venus')
+
+    def test_keep_poles(self):
+        """Without "Compare sizes" the maps in degrees stay whole."""
+        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.wait()
+        self.dock.project_crs.setChecked(False)
+        self.dock.add(ENTRIES['trek_Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m'])
+        self.wait()
+        tops = [layer.extent().yMaximum() for layer in QgsProject.instance().mapLayers().values()
+                if layer.crs().isGeographic()]
+        self.assertEqual(len(tops), 1)
+        self.assertAlmostEqual(tops[0], 90, places=1)
 
     def test_change_project_by_hand(self):
         """The user moves a project with a planet to the usual systems of the Earth."""
