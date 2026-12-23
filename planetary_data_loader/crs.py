@@ -82,8 +82,18 @@ def same_body(crs, body):
 def use_in_project(crs):
     """Set the project CRS and its measuring ellipsoid."""
     project = QgsProject.instance()
-    project.setCrs(crs, True)
-    # QGIS 3.44 cannot measure on a sphere given by its IAU code (the result is NaN), only by its radii
-    match = _DATUM.search(_wkt2(crs))
+    # QGIS reacts to each change separately: without ellipsoid in between, it never pairs two bodies
+    project.setEllipsoid('NONE')
+    project.setCrs(crs, False)
+    fix_ellipsoid()
+
+
+def fix_ellipsoid():
+    """Give the project the sphere of its CRS by its radius.
+
+    QGIS 3.44 cannot measure on a sphere given by its IAU code (the result is NaN).
+    """
+    project = QgsProject.instance()
+    match = _DATUM.search(_wkt2(project.crs())) if project.crs().isValid() else None
     if match:
         project.setEllipsoid('PARAMETER:{0}:{0}'.format(float(match.group(3))))

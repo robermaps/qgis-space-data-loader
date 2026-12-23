@@ -1,7 +1,7 @@
 """The panel: bundled catalogue, online search and the actions that add layers."""
 from html import escape
 
-from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtCore import QTimer, Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QDockWidget, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
                                  QPushButton, QSplitter, QTabWidget, QTextBrowser, QTreeWidget, QTreeWidgetItem,
                                  QVBoxLayout, QWidget)
@@ -259,6 +259,8 @@ class PlanetaryDock(QDockWidget):
     def add(self, entry):
         """Add an entry to the project, downloading it first if needed."""
         body = BODIES[entry['body']]
+        if not self._make_room(body):
+            return
         if entry['type'] == 'vector':
             self._add_vector(entry, body)
         else:
@@ -312,21 +314,59 @@ class PlanetaryDock(QDockWidget):
         change = self.project_crs.isChecked() and not crs.same_body(project.crs(), body)
         if self.project_crs.isChecked() and entry.get('crs') in ('north', 'south'):
             change = change or project.crs() != layer.crs()
-        others = [other for other in project.mapLayers().values()
-                  if other.crs().isValid() and not crs.same_body(other.crs(), body)]
-        project.addMapLayer(layer)
-        if change:
+        canvas = self.iface.mapCanvas()
+        if change:  # before adding the layer, or QGIS tries to draw it on the previous body
             crs.use_in_project(layer.crs())
-            canvas = self.iface.mapCanvas()
             canvas.setDestinationCrs(layer.crs())
-            canvas.setExtent(layer.extent())
-            canvas.refresh()
-        self._zoom(layer, entry)
-        if change and others:
-            self._message(self.tr('The project now uses the coordinate system of {}. Layers of other bodies '
-                                  'cannot be drawn with it.').format(body['name']), True)
-        else:
+        project.addMapLayer(layer)
+        # QGIS handles the first layer of a project later: it sets the ellipsoid and the view again
+        layer_id = layer.id()
+        QTimer.singleShot(0, lambda: self._settle(layer_id, entry, change))
+        if crs.same_body(project.crs(), body):
             self._message(self.tr('Added {}').format(layer.name()))
+        else:
+            self._message(self.tr('Added {}, but the project uses the coordinate system of another body and '
+                                  'cannot draw it.').format(layer.name()), True)
+
+    def _other_bodies(self, body):
+        """Layer tree nodes of the visible layers that belong to other bodies."""
+        nodes = []
+        for node in QgsProject.instance().layerTreeRoot().findLayers():
+            layer = node.layer()
+            if layer and layer.isSpatial() and layer.crs().isValid() and node.isVisible() \
+                    and not crs.same_body(layer.crs(), body):
+                nodes.append(node)
+        return nodes
+
+    def _make_room(self, body):
+        """Ask what to do with the layers of other bodies; False if the user cancels."""
+        others = self._other_bodies(body) if self.project_crs.isChecked() else []
+        if not others:
+            return True
+        box = QMessageBox(self)
+        box.setWindowTitle('Planetary Data Loader')
+        box.setText(self.tr('This project shows layers of other bodies, and QGIS cannot draw two bodies on one map.'))
+        box.setInformativeText('\n'.join(node.name() for node in others[:5]) + ('\n...' if len(others) > 5 else ''))
+        hide = box.addButton(self.tr('Hide those layers'), QMessageBox.ButtonRole.AcceptRole)
+        new = box.addButton(self.tr('New project'), QMessageBox.ButtonRole.ActionRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.exec()
+        if box.clickedButton() == hide:
+            for node in others:
+                node.setItemVisibilityChecked(False)
+            return True
+        return box.clickedButton() == new and self.iface.newProject(True)
+
+    def _settle(self, layer_id, entry, change):
+        """Last adjustments of the project and the view after adding a layer."""
+        layer = QgsProject.instance().mapLayer(layer_id)
+        if layer is None:
+            return
+        if change:
+            crs.fix_ellipsoid()
+            self.iface.mapCanvas().setExtent(layer.extent())
+            self.iface.mapCanvas().refresh()
+        self._zoom(layer, entry)
 
     def _zoom(self, layer, entry):
         """Show the area of a product found online: most of them are small regions."""

@@ -6,16 +6,18 @@ import os
 import sys
 import tempfile
 import time
+import traceback
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 try:
-    from qgis.PyQt.QtCore import QObject, QSize
+    from qgis.PyQt.QtCore import QObject, QSize, QTimer
     from qgis.PyQt.QtWidgets import QMainWindow
-    from qgis.core import QgsApplication, QgsProject
-    from qgis.gui import QgsMapCanvas, QgsMessageBar
+    from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsDistanceArea, QgsProject,
+                           QgsRasterLayer)
+    from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas, QgsMessageBar
     from qgis.testing import start_app
 except ImportError as error:
     raise unittest.SkipTest('QGIS is not available') from error
@@ -41,6 +43,36 @@ class Iface(QObject):
         self.canvas.resize(QSize(700, 420))
         self.bar = QgsMessageBar(self.window)
         self.actions = []
+        project = QgsProject.instance()
+        self.bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), self.canvas)
+        project.crsChanged.connect(self.crs_changed)
+        project.ellipsoidChanged.connect(self.measure)
+        self.canvas.extentsChanged.connect(self.measure)
+
+    def crs_changed(self):
+        self.canvas.setDestinationCrs(QgsProject.instance().crs())
+        self.measure()
+
+    def measure(self, *_):
+        """QGIS prepares a measurement whenever the project or the view changes."""
+        project = QgsProject.instance()
+        area = QgsDistanceArea()
+        area.setSourceCrs(self.canvas.mapSettings().destinationCrs(), project.transformContext())
+        area.setEllipsoid(project.ellipsoid())
+
+    def close(self):
+        project = QgsProject.instance()
+        project.crsChanged.disconnect(self.crs_changed)
+        project.ellipsoidChanged.disconnect(self.measure)
+        self.canvas.extentsChanged.disconnect(self.measure)
+        self.bridge.deleteLater()
+        self.window.deleteLater()
+        QgsApplication.sendPostedEvents(None, 52)  # QEvent.DeferredDelete
+        QgsApplication.processEvents()
+
+    def newProject(self, ask):  # noqa: N802
+        QgsProject.instance().clear()
+        return True
 
     def mainWindow(self):  # noqa: N802
         return self.window
@@ -76,6 +108,8 @@ class PanelTest(unittest.TestCase):
 
     def setUp(self):
         QgsProject.instance().clear()
+        self.errors, self.drawn, self.saving = [], set(), False
+        QgsApplication.messageLog().messageReceived.connect(self.log)
         self.iface = Iface()
         self.plugin = planetary_data_loader.classFactory(self.iface)
         self.plugin.initGui()
@@ -85,7 +119,33 @@ class PanelTest(unittest.TestCase):
     def tearDown(self):
         self.plugin.unload()
         self.assertEqual(self.iface.actions, [])
+        self.iface.close()
+        QgsApplication.messageLog().messageReceived.disconnect(self.log)
         QgsProject.instance().clear()
+        self.assertEqual(self.errors, [])
+
+    def log(self, text, *_):
+        """Collect the messages about impossible transformations."""
+        if 'create transform' in text:
+            if Qgis.versionInt() < 40000:
+                # QGIS 3.44 complains by itself the first time it draws any CRS outside the Earth and
+                # when it saves its layers (QgsRenderContext, QgsMapLayer::wgs84Extent)
+                system = QgsProject.instance().crs().toWkt()
+                if self.saving or (' and :' in text and system not in self.drawn):
+                    self.drawn.add(system)
+                    return
+            where = ' < '.join('{}:{}'.format(f.name, f.lineno) for f in traceback.extract_stack()[-6:-1])
+            self.errors.append(text + ' | ' + where)
+
+    def answer(self, button):
+        """Press a button of the next question."""
+        def press():
+            box = QgsApplication.activeModalWidget()
+            if box is None:  # not shown yet
+                QTimer.singleShot(200, press)
+                return
+            [b for b in box.buttons() if b.text().replace('&', '') == button][0].click()
+        QTimer.singleShot(200, press)
 
     def wait(self):
         """Run the event loop until the background work ends."""
@@ -93,13 +153,15 @@ class PanelTest(unittest.TestCase):
         while self.dock.tasks and time.time() < limit:
             QgsApplication.processEvents()
             time.sleep(0.02)
+        for _ in range(20):
+            QgsApplication.processEvents()
+            time.sleep(0.02)
+        self.iface.canvas.waitWhileRendering()
         self.assertFalse(self.dock.tasks, 'timeout')
 
     def picture(self, name):
         """Save the map and the panel when a folder was given."""
         if PICTURES:
-            job_layers = list(reversed(list(QgsProject.instance().mapLayers().values())))
-            self.iface.canvas.setLayers(job_layers)
             self.iface.canvas.refresh()
             self.iface.canvas.waitWhileRendering()
             self.iface.canvas.saveAsImage(os.path.join(PICTURES, name + '_map.png'))
@@ -129,6 +191,7 @@ class PanelTest(unittest.TestCase):
         self.dock.tree.expandAll()
         self.picture('mars')
         path = os.path.join(tempfile.mkdtemp(), 'project.qgz')
+        self.saving = True
         self.assertTrue(project.write(path))
         project.clear()
         self.assertTrue(project.read(path))
@@ -145,9 +208,30 @@ class PanelTest(unittest.TestCase):
         self.assertFalse(QgsProject.instance().crs().isGeographic())
         self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['ceres']))
         self.picture('ceres')
-        self.dock.add(ENTRIES['usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC'])
+        for key, button, count in (('usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC', 'Hide those layers', 2),
+                                   ('opm_moon_albedo', 'Hide those layers', 3), ('opm_mars_viking', 'New project', 1)):
+            self.answer(button)
+            self.dock.add(ENTRIES[key])
+            self.wait()
+            body = BODIES[ENTRIES[key]['body']]
+            self.assertTrue(crs.same_body(QgsProject.instance().crs(), body))
+            self.assertEqual(self.dock._other_bodies(body), [])
+            self.assertEqual(len(QgsProject.instance().mapLayers()), count)
+            self.assertTrue(QgsProject.instance().ellipsoid().startswith('PARAMETER:'))
+
+    def test_earth_project(self):
+        """A project that already shows the Earth."""
+        path = os.path.join(tempfile.mkdtemp(), 'earth.asc')
+        with open(path, 'w', encoding='utf-8') as grid:
+            grid.write('ncols 2\nnrows 2\nxllcorner -10\nyllcorner 30\ncellsize 5\n1 2\n3 4\n')
+        earth = QgsRasterLayer(path, 'Earth')
+        earth.setCrs(QgsCoordinateReferenceSystem('EPSG:4326'))
+        QgsProject.instance().addMapLayer(earth)
         self.wait()
-        self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['pluto']))
+        self.answer('Hide those layers')
+        self.dock.add(ENTRIES['opm_moon_albedo'])
+        self.wait()
+        self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['moon']))
 
     def test_search(self):
         """A product found online can be added."""
