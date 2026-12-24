@@ -125,17 +125,20 @@ def _operation(source, target):
     return '+proj=pipeline +step +inv {} +step +proj=unitconvert +xy_in=rad +xy_out=deg'.format(projection)
 
 
-def relate(crs):
-    """Tell the project how to place crs next to the systems of other bodies.
+def relate(crs=None):
+    """Tell the project how to place its layers, and crs, next to the systems of other bodies.
 
     Otherwise QGIS draws them untransformed anyway, but with an error for each pair,
     and QGIS 3.44 also compares every system with the reference of the Earth.
     """
     project = QgsProject.instance()
     layers = [layer.crs() for layer in project.mapLayers().values() if layer.crs().isValid()]
-    systems = [QgsCoordinateReferenceSystem('EPSG:4326'), QgsCoordinateReferenceSystem('EPSG:3857'), project.crs()]
-    systems = [system for system in systems + layers + [crs] if system.isValid() and _radius(system)]
-    planets = [system for system in layers + [crs] if _radius(system) and abs(_radius(system) - 6378137) > 1]
+    layers += [system for system in (crs, project.crs()) if system is not None and system.isValid()]
+    planets = [system for system in layers if _radius(system) and abs(_radius(system) - 6378137) > 100000]
+    if not planets:
+        return
+    systems = [QgsCoordinateReferenceSystem('EPSG:4326'), QgsCoordinateReferenceSystem('EPSG:3857')]
+    systems += [system for system in layers if _radius(system)]
     if Qgis.versionInt() < 40000:
         # Without a code, these can hide other pairs in the sorted list of QGIS 4, which does not need them
         names = {'EPSG:7030', project.ellipsoid()}

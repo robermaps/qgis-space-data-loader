@@ -59,7 +59,7 @@ Choose **Compare sizes** when the panel asks. The layers stay together on a map 
 
 ### "No transform available" messages
 
-No real conversion exists between the coordinates of two bodies, and QGIS shows an error each time it looks for one. The plugin stores in the project how to place each body next to the others (metres stay metres, and degrees stay degrees), so these errors do not appear while you work. The stored rules are listed in *Project > Properties > Transformations*.
+No real conversion exists between the coordinates of two bodies, and QGIS shows an error each time it looks for one. The plugin stores in the project how to place each body next to the others (metres stay metres, and degrees stay degrees), so these errors do not appear while you work. It updates them when you open a project, add layers by other means or change the project system. The stored rules are listed in *Project > Properties > Transformations*.
 
 QGIS 3.44 still shows the message when it opens a saved project, because it checks the layers before it reads those rules. It does not affect the map or the measurements. QGIS 4.4 does not show it. Layers of other bodies that you add without the plugin can also cause it.
 

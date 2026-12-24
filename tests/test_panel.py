@@ -17,7 +17,7 @@ try:
     from qgis.PyQt.QtCore import QObject, QSize, QTimer
     from qgis.PyQt.QtWidgets import QMainWindow
     from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
-                           QgsDistanceArea, QgsPointXY, QgsProject, QgsRasterLayer)
+                           QgsCoordinateTransformContext, QgsDistanceArea, QgsPointXY, QgsProject, QgsRasterLayer)
     from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas, QgsMessageBar
     from qgis.testing import start_app
 except ImportError as error:
@@ -26,7 +26,7 @@ except ImportError as error:
 start_app()
 
 import planetary_data_loader  # noqa: E402
-from planetary_data_loader import crs  # noqa: E402
+from planetary_data_loader import crs, raster  # noqa: E402
 from planetary_data_loader.catalog import BODIES, LAYERS  # noqa: E402
 
 ENTRIES = {entry['id']: entry for entry in LAYERS}
@@ -48,7 +48,14 @@ class Iface(QObject):
         self.bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), self.canvas)
         project.crsChanged.connect(self.crs_changed)
         project.ellipsoidChanged.connect(self.measure)
+        project.readProject.connect(self.opened)
         self.canvas.extentsChanged.connect(self.measure)
+
+    def opened(self, *_):
+        """QGIS does not treat the layers of an opened project as the first ones."""
+        self.bridge.setAutoSetupOnFirstLayer(False)
+        self.bridge.setCanvasLayers()
+        self.bridge.setAutoSetupOnFirstLayer(True)
 
     def crs_changed(self):
         self.canvas.setDestinationCrs(QgsProject.instance().crs())
@@ -64,6 +71,7 @@ class Iface(QObject):
     def close(self):
         project = QgsProject.instance()
         project.crsChanged.disconnect(self.crs_changed)
+        project.readProject.disconnect(self.opened)
         project.ellipsoidChanged.disconnect(self.measure)
         self.canvas.extentsChanged.disconnect(self.measure)
         self.bridge.deleteLater()
@@ -265,6 +273,50 @@ class PanelTest(unittest.TestCase):
         self.assertTrue(crs.same_body(venus.crs(), BODIES['venus']))
         self.assertTrue(venus.metadata().rights())
         self.picture('venus')
+
+    def mercury_width(self):
+        """Width of the maps of Mercury in the project, in metres."""
+        project = QgsProject.instance()
+        widths = []
+        for layer in project.mapLayers().values():
+            if crs.same_body(layer.crs(), BODIES['mercury']):
+                move = QgsCoordinateTransform(layer.crs(), project.crs(), project)
+                widths.append(2 * move.transform(QgsPointXY(layer.extent().xMaximum(), 0)).x())
+        return widths
+
+    def test_changes_without_the_panel(self):
+        """Mercury keeps its size when the project or its layers change by other means."""
+        expected = 2 * math.pi * 2440530
+        project = QgsProject.instance()
+        self.dock.add(ENTRIES['usgs_mercury_simp_cyl_MESSENGER_Color'])
+        self.wait()
+        mars = raster.layer(ENTRIES['opm_mars_viking'], BODIES['mars'])
+        project.addMapLayer(mars)
+        project.setCrs(mars.crs(), True)
+        self.wait()
+        self.assertAlmostEqual(self.mercury_width()[0] / expected, 1, places=4)
+        for code in ('EPSG:3395', 'EPSG:32630', 'EPSG:3857'):
+            project.setCrs(QgsCoordinateReferenceSystem(code), True)
+            self.wait()
+            if code != 'EPSG:32630':  # only the rules matter there: UTM does not draw the whole planet
+                self.assertAlmostEqual(self.mercury_width()[0] / expected, 1, places=4)
+        # A project without the rules, as saved by other means
+        project.setCrs(mars.crs(), True)
+        project.setTransformContext(QgsCoordinateTransformContext())
+        path = os.path.join(tempfile.mkdtemp(), 'project.qgz')
+        self.assertTrue(project.write(path))
+        project.clear()
+        self.assertTrue(project.read(path))
+        self.wait()
+        self.assertAlmostEqual(self.mercury_width()[0] / expected, 1, places=4)
+        self.answer('Compare sizes')
+        self.dock.add(ENTRIES['opm_mercury_basemap'])
+        self.wait()
+        self.assertEqual(project.crs().authid(), 'IAU_2015:49990')
+        self.assertEqual(len(self.mercury_width()), 2)
+        for width in self.mercury_width():
+            self.assertAlmostEqual(width / expected, 1, places=4)
+        self.errors = []  # QGIS complains before the plugin can add the rules
 
     def test_keep_poles(self):
         """Without "Compare sizes" the maps in degrees stay whole."""
