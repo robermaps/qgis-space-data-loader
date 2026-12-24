@@ -128,6 +128,8 @@ class DownloadTest(unittest.TestCase):
                 self.assertTrue(layer.isValid())
                 self.assertGreater(layer.featureCount(), 0)
                 self.assertTrue(crs.same_body(layer.crs(), BODIES[entry['body']]))
+                self.assertTrue(crs.in_degrees(layer.crs()))
+                self.assertEqual(layer.crs(), crs.body_crs(BODIES[entry['body']]))
                 self.assertTrue(QgsRectangle(-181, -91, 361, 91).contains(layer.extent()))
                 del layer
                 os.remove(path)

@@ -17,7 +17,8 @@ try:
     from qgis.PyQt.QtCore import QObject, QSize, QTimer
     from qgis.PyQt.QtWidgets import QMainWindow
     from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
-                           QgsCoordinateTransformContext, QgsDistanceArea, QgsPointXY, QgsProject, QgsRasterLayer)
+                           QgsCoordinateTransformContext, QgsDistanceArea, QgsPointXY, QgsProject, QgsRasterLayer,
+                           QgsVectorLayer)
     from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas, QgsMessageBar
     from qgis.testing import start_app
 except ImportError as error:
@@ -317,6 +318,46 @@ class PanelTest(unittest.TestCase):
         for width in self.mercury_width():
             self.assertAlmostEqual(width / expected, 1, places=4)
         self.errors = []  # QGIS complains before the plugin can add the rules
+
+    def test_wrong_rules(self):
+        """Projects saved with rules that take degrees without a code for metres are repaired."""
+        project = QgsProject.instance()
+        old = crs.body_crs(BODIES['bennu'])
+        self.assertEqual((old.isValid(), old.authid(), crs.in_degrees(old)), (True, '', True))
+        points = QgsVectorLayer('Point', 'Names', 'memory')
+        points.setCrs(old)
+        mars = raster.layer(ENTRIES['opm_mars_viking'], BODIES['mars'])
+        project.addMapLayers([mars, points])
+        project.setCrs(mars.crs(), True)
+        context = QgsCoordinateTransformContext()
+        context.addCoordinateOperation(old, mars.crs(), '+proj=noop', False)
+        project.setTransformContext(context)
+        move = QgsCoordinateTransform(points.crs(), project.crs(), project)
+        self.assertAlmostEqual(move.transform(QgsPointXY(90, 0)).x(), 90)  # the bug
+        path = os.path.join(tempfile.mkdtemp(), 'project.qgz')
+        self.assertTrue(project.write(path))
+        project.clear()
+        self.assertTrue(project.read(path))
+        self.wait()
+        points = project.mapLayersByName('Names')[0]
+        move = QgsCoordinateTransform(points.crs(), project.crs(), project)
+        self.assertAlmostEqual(move.transform(QgsPointXY(90, 0)).x() / (math.pi / 2 * crs.datum(BODIES['bennu'])[2]), 1, places=4)
+        self.errors = []  # QGIS complains before the plugin can add the rules
+
+    def test_vector_sizes(self):
+        """Vector data in degrees keep the size of their body next to another one."""
+        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.wait()
+        for key, radius in (('usgs_names_mercury_point', 2440530), ('usgs_names_bennu_poly', None)):
+            self.answer('Compare sizes')
+            self.dock.add(ENTRIES[key])
+            self.wait()
+            project = QgsProject.instance()
+            body = BODIES[ENTRIES[key]['body']]
+            layer = [item for item in project.mapLayers().values() if crs.same_body(item.crs(), body)][0]
+            move = QgsCoordinateTransform(layer.crs(), project.crs(), project)
+            expected = math.pi / 2 * (radius or crs.datum(body)[2])
+            self.assertAlmostEqual(move.transform(QgsPointXY(90, 0)).x() / expected, 1, places=4)
 
     def test_keep_poles(self):
         """Without "Compare sizes" the maps in degrees stay whole."""

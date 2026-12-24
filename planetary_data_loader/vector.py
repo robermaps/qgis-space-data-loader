@@ -14,6 +14,7 @@ from qgis.core import (QgsApplication, QgsFeature, QgsGeometry, QgsPointXY, QgsP
 
 from . import crs as body_crs
 from . import net
+from .catalog import BODIES
 
 CARTO_SQL = 'https://opmbuilder.carto.com/api/v2/sql'
 
@@ -193,4 +194,7 @@ def _save(source, entry):
 
 def layer(path, entry, suffix=''):
     """Open a downloaded dataset as a layer."""
-    return QgsVectorLayer('{}|layername={}'.format(path, entry['id']), entry['name'] + suffix, 'ogr')
+    result = QgsVectorLayer('{}|layername={}'.format(path, entry['id']), entry['name'] + suffix, 'ogr')
+    if result.isValid():  # the GeoPackage does not keep the IAU code
+        result.setCrs(body_crs.body_crs(BODIES[entry['body']]))
+    return result

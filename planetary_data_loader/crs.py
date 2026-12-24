@@ -90,6 +90,14 @@ def same_body(crs, body):
     return bool(match) and abs(float(match.group(3)) - datum(body)[2]) < 1
 
 
+def in_degrees(crs):
+    """True for geographic systems.
+
+    QGIS answers False in isGeographic() for the ones without a code, but knows their units.
+    """
+    return crs.isValid() and crs.mapUnits() == Qgis.DistanceUnit.Degrees
+
+
 def is_mercator(crs):
     """True for the projection of the usual web maps, on any body."""
     return crs.isValid() and '+proj=merc ' in crs.toProj()
@@ -113,14 +121,14 @@ def _operation(source, target):
     degrees stay degrees. Degrees and metres are related with the sphere of the body
     in degrees or, if that side is only the reference of the Earth, of the other one.
     """
-    if source.isGeographic() == target.isGeographic():
+    if in_degrees(source) == in_degrees(target):
         return '+proj=noop'
-    degrees, metres = (source, target) if source.isGeographic() else (target, source)
+    degrees, metres = (source, target) if in_degrees(source) else (target, source)
     if abs(_radius(degrees) - 6378137) < 1:
         projection = _definition(metres)
     else:
         projection = '+proj=merc +R={!r}'.format(_radius(degrees))
-    if source.isGeographic():
+    if in_degrees(source):
         return '+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step ' + projection
     return '+proj=pipeline +step +inv {} +step +proj=unitconvert +xy_in=rad +xy_out=deg'.format(projection)
 
@@ -149,7 +157,13 @@ def relate(crs=None):
     pairs = [(planet, system) for planet in planets for system in systems
              if abs(_radius(system) - _radius(planet)) >= 1]
     context = project.transformContext()
-    if all(context.hasTransform(*pair) for pair in pairs):
+    # Up to 1.0.5, degrees without a code were taken for metres: replace those rules, saved in the project
+    wrong = [pair for pair in pairs if in_degrees(pair[0]) != in_degrees(pair[1]) and context.hasTransform(*pair)
+             and context.calculateCoordinateOperation(*pair) == '+proj=noop']
+    for source, target in wrong:
+        context.removeCoordinateOperation(source, target)
+        context.removeCoordinateOperation(target, source)
+    if not wrong and all(context.hasTransform(*pair) for pair in pairs):
         return
     # A pair can also be hidden by systems without a code; the other direction makes it visible
     for _ in range(4):

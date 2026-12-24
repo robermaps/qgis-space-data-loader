@@ -1337,6 +1337,7 @@
   },
   {
    "id": "usgs_moon_simp_cyl_LOLA_steel",
+   "lon_shift": 180,
    "body": "moon",
    "name": "LOLA Color Shaded Relief Steel Ramp",
    "provider": "usgs",
@@ -1938,6 +1939,7 @@
   },
   {
    "id": "usgs_mars_npole_MOLA_color_north",
+   "radius": 3376200,
    "body": "mars",
    "name": "MOLA North Pole Color Shaded Relief",
    "provider": "usgs",
@@ -1957,6 +1959,7 @@
   },
   {
    "id": "usgs_mars_npole_MOLA_bw_north",
+   "radius": 3376200,
    "body": "mars",
    "name": "MOLA North Pole Shaded Relief",
    "provider": "usgs",
@@ -1976,6 +1979,7 @@
   },
   {
    "id": "usgs_mars_npole_MDIM21_north",
+   "radius": 3376200,
    "body": "mars",
    "name": "MDIM 2.1 North Pole Mosaic",
    "provider": "usgs",
@@ -2223,6 +2227,7 @@
   },
   {
    "id": "usgs_mars_spole_MOLA_color_south",
+   "radius": 3376200,
    "body": "mars",
    "name": "MOLA South Pole Color Shaded Relief",
    "provider": "usgs",
@@ -2242,6 +2247,7 @@
   },
   {
    "id": "usgs_mars_spole_MOLA_bw_south",
+   "radius": 3376200,
    "body": "mars",
    "name": "MOLA South Pole Shaded Relief",
    "provider": "usgs",
@@ -2261,6 +2267,7 @@
   },
   {
    "id": "usgs_mars_spole_MDIM21_south",
+   "radius": 3376200,
    "body": "mars",
    "name": "MDIM 2.1 South Pole Mosaic",
    "provider": "usgs",
@@ -2536,6 +2543,7 @@
   },
   {
    "id": "usgs_charon_npole_CHARON_NH_LORRI_MVIC_north",
+   "radius": 593000,
    "body": "charon",
    "name": "Charon New Horizons LORRI MVIC Mosaic",
    "provider": "usgs",

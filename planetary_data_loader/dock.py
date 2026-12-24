@@ -369,7 +369,7 @@ class PlanetaryDock(QDockWidget):
             return 'body'
         if box.clickedButton() == compare:
             project = QgsProject.instance()
-            degrees = project.crs().isGeographic()
+            degrees = crs.in_degrees(project.crs())
             if degrees:  # degrees hide the size of the bodies
                 for node in others:
                     crs.relate(node.layer().crs())

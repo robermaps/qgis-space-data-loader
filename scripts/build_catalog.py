@@ -141,8 +141,12 @@ RESOLUTION = {
 }
 
 
-# Radius in metres of the polar maps when the server does not use the one of the IAU code
-SERVER_RADIUS = {'ceres': 470000}
+# Radius in metres of the polar maps when the server does not use the one of the IAU code.
+# Those of Mars and Charon (this one about 0.5 % uncertain) come from comparing them with the global maps
+SERVER_RADIUS = {'ceres': 470000, 'mars': 3376200, 'charon': 593000}
+
+# Global maps that the server gives centred on 180 degrees
+CENTRED_ON_180 = {'usgs_moon_simp_cyl_LOLA_steel'}
 
 
 def fetch(url):
@@ -188,6 +192,8 @@ def usgs_rasters(path):
             box = re.search(r'<LatLonBoundingBox minx="(\S+)" miny="(\S+)" maxx="(\S+)" maxy="(\S+)"', block)
             south, north = max(-90.0, float(box[2])), min(90.0, float(box[4]))
             entry['bounds'] = [-180, round(north, 2), 180, round(south, 2)]
+            if entry['id'] in CENTRED_ON_180:
+                entry['lon_shift'] = 180
         else:
             box = re.search(r'<BoundingBox SRS="EPSG:32[67]61"\s+minx="(\S+)" miny="(\S+)" maxx="(\S+)" maxy="(\S+)"', block)
             west, south, east, north = [float(v) for v in box.groups()]

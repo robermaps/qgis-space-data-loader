@@ -55,6 +55,12 @@ def tiles_source(entry, body):
     return source
 
 
+def _overviews(width):
+    """Reduced versions of a mosaic with pieces; without them QGIS reads it at full size to draw the whole body."""
+    levels = [str(2 ** n) for n in range(1, 20) if width / 2 ** n >= 256]
+    return '<OverviewList resampling="nearest">{}</OverviewList>'.format(' '.join(levels)) if levels else ''
+
+
 def _swap_halves(source, wkt, width, height):
     """Mosaics centred on 180 degrees: exchange both halves so 0 is in the centre."""
     half = width // 2
@@ -71,8 +77,8 @@ def _swap_halves(source, wkt, width, height):
             band, colour, pieces))
     step = 360.0 / width
     return ('<VRTDataset rasterXSize="{w}" rasterYSize="{h}"><SRS dataAxisToSRSAxisMapping="2,1">{wkt}</SRS>'
-            '<GeoTransform>-180,{step!r},0,90,0,{neg!r}</GeoTransform>{bands}</VRTDataset>').format(
-                w=width, h=height, wkt=escape(wkt), step=step, neg=-step, bands=''.join(bands))
+            '<GeoTransform>-180,{step!r},0,90,0,{neg!r}</GeoTransform>{bands}{overviews}</VRTDataset>').format(
+                w=width, h=height, wkt=escape(wkt), step=step, neg=-step, bands=''.join(bands), overviews=_overviews(width))
 
 
 def wms_source(entry, body):
@@ -97,8 +103,11 @@ def wms_source(entry, body):
                    srs={'geographic': 'EPSG:4326', 'north': 'EPSG:32661', 'south': 'EPSG:32761'}[kind])
     window = _bounds(bounds) + '<SizeX>{}</SizeX><SizeY>{}</SizeY>'.format(width, height)
     overviews = max(0, int(math.ceil(math.log(max(width, height) / 512.0, 2)))) if max(width, height) > 512 else 0
-    return _document(service, window, body_crs.body_wkt(body, kind, scale), 512,
-                     '<OverviewCount>{}</OverviewCount>'.format(overviews))
+    wkt = body_crs.body_wkt(body, kind, scale)
+    source = _document(service, window, wkt, 512, '<OverviewCount>{}</OverviewCount>'.format(overviews))
+    if entry.get('lon_shift'):
+        return _swap_halves(source, wkt, width, height)
+    return source
 
 
 def source(entry, body):
@@ -120,7 +129,7 @@ def _without_poles(layer):
     """
     box = layer.extent()
     top, bottom = min(box.yMaximum(), MERCATOR_LIMIT), max(box.yMinimum(), -MERCATOR_LIMIT)
-    if not layer.crs().isGeographic() or not layer.source().startswith(('<', '/vsicurl/')) or top <= bottom \
+    if not body_crs.in_degrees(layer.crs()) or not layer.source().startswith(('<', '/vsicurl/')) or top <= bottom \
             or (top == box.yMaximum() and bottom == box.yMinimum()):
         return None
     dataset = gdal.Open(layer.source())
@@ -128,7 +137,12 @@ def _without_poles(layer):
         return None
     window = [box.xMinimum(), top, box.xMaximum(), bottom]
     part = gdal.Translate('', dataset, options=gdal.TranslateOptions(format='VRT', projWin=window))
-    return part.GetMetadata('xml:VRT')[0] if part else None
+    if not part:
+        return None
+    definition = part.GetMetadata('xml:VRT')[0]
+    if '<OverviewList' in layer.source() and '<OverviewList' not in definition:
+        definition = definition.replace('</VRTDataset>', _overviews(part.RasterXSize) + '</VRTDataset>')
+    return definition
 
 
 def cut_poles(layer):
