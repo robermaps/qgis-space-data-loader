@@ -6,17 +6,27 @@ saved in the user profile with its real CRS, so projects keep working later.
 import json
 import os
 import re
+import shutil
 import tempfile
+import threading
+import time
 from urllib.parse import urlencode, urljoin
 
-from qgis.core import (QgsApplication, QgsFeature, QgsGeometry, QgsPointXY, QgsProject, QgsRectangle,
-                       QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
+from qgis.core import (Qgis, QgsApplication, QgsCategorizedSymbolRenderer, QgsCoordinateTransformContext, QgsFeature,
+                       QgsFeatureRequest, QgsFillSymbol, QgsGeometry, QgsPointXY, QgsRectangle, QgsRendererCategory,
+                       QgsSingleSymbolRenderer, QgsVectorFileWriter, QgsVectorLayer)
 
 from . import crs as body_crs
 from . import net
 from .catalog import BODIES
 
 CARTO_SQL = 'https://opmbuilder.carto.com/api/v2/sql'
+
+OUTLINE = '#00e5ff'  # seen both on the grey Moon and on the red Mars
+
+# Names given to downloads in this session, whose files may not exist yet
+_TAKEN = set()
+_LOCK = threading.Lock()
 
 
 def folder():
@@ -86,28 +96,53 @@ def _write_geojson(pages, path):
     return count
 
 
+def _fetch(entry, folder_path, bbox, feedback, progress):
+    """Download the answers of the service to a file and return its path."""
+    if entry['service'] == 'wfs':
+        # WFS 1.0.0 / GML 2 is the only answer all bodies share, in lon/lat order
+        raw = os.path.join(folder_path, 'data.gml')
+        with open(raw, 'wb') as out:
+            out.write(net.get(entry['url'] + '&' + urlencode({
+                'SERVICE': 'WFS', 'VERSION': '1.0.0', 'REQUEST': 'GetFeature', 'TYPENAME': entry['layer']}), feedback))
+        return raw
+    raw = os.path.join(folder_path, 'data.geojson')
+    pages = {'carto': _carto_pages, 'ogcapi': _ogcapi_pages}[entry['service']]
+    if not _write_geojson(pages(entry, bbox, feedback, progress), raw):
+        raise net.DownloadError('No features found')
+    return raw
+
+
+def _convert(raw, entry, body, feedback):
+    """Store a downloaded file as GeoPackage and return its path. The file is closed at the end."""
+    source = QgsVectorLayer(raw, entry['id'], 'ogr')
+    if not source.isValid() or source.featureCount() == 0:
+        raise net.DownloadError('No features found')
+    source.setCrs(body_crs.body_crs(body))
+    if entry['service'] == 'wfs' and source.geometryType() == Qgis.GeometryType.Polygon:
+        source = _split_at_180(source)
+    return _save(source, entry, feedback)
+
+
+def _remove(folder_path):
+    """Delete a temporary folder.
+
+    QGIS closes its files a moment after the layer is gone, from the main thread, and
+    Windows cannot delete open files. That must not spoil a finished download.
+    """
+    for _ in range(20):
+        shutil.rmtree(folder_path, ignore_errors=True)
+        if not os.path.exists(folder_path):
+            break
+        time.sleep(0.1)
+
+
 def download(entry, body, bbox=None, feedback=None, progress=lambda percent: None):
     """Download a dataset and return the path of its GeoPackage. Safe in a background task."""
-    with tempfile.TemporaryDirectory(prefix='planetary_') as tmp:
-        if entry['service'] == 'wfs':
-            # WFS 1.0.0 / GML 2 is the only answer all bodies share, in lon/lat order
-            raw = os.path.join(tmp, 'data.gml')
-            with open(raw, 'wb') as out:
-                out.write(net.get(entry['url'] + '&' + urlencode({
-                    'SERVICE': 'WFS', 'VERSION': '1.0.0', 'REQUEST': 'GetFeature', 'TYPENAME': entry['layer']}),
-                    feedback))
-        else:
-            raw = os.path.join(tmp, 'data.geojson')
-            pages = {'carto': _carto_pages, 'ogcapi': _ogcapi_pages}[entry['service']]
-            if not _write_geojson(pages(entry, bbox, feedback, progress), raw):
-                raise net.DownloadError('No features found')
-        source = QgsVectorLayer(raw, entry['id'], 'ogr')
-        if not source.isValid() or source.featureCount() == 0:
-            raise net.DownloadError('No features found')
-        source.setCrs(body_crs.body_crs(body))
-        if entry['service'] == 'wfs' and source.geometryType() == QgsWkbTypes.GeometryType.PolygonGeometry:
-            source = _split_at_180(source)
-        return _save(source, entry)
+    tmp = tempfile.mkdtemp(prefix='planetary_')
+    try:
+        return _convert(_fetch(entry, tmp, bbox, feedback, progress), entry, body, feedback)
+    finally:
+        _remove(tmp)
 
 
 def _whole_ring(ring):
@@ -148,7 +183,7 @@ def split_outline(geometry):
             part = part.symDifference(_within_180(_whole_ring(ring)))
         parts.append(part)
     result = QgsGeometry.unaryUnion(parts)
-    result.convertGeometryCollectionToSubclass(QgsWkbTypes.GeometryType.PolygonGeometry)
+    result.convertGeometryCollectionToSubclass(Qgis.GeometryType.Polygon)
     result.convertToMultiType()
     return geometry if result.isEmpty() else result
 
@@ -174,27 +209,71 @@ def _split_at_180(source):
     return result
 
 
-def _save(source, entry):
+def _file_name(entry):
+    return re.sub(r'[^\w-]', '_', entry['id'])
+
+
+def _new_path(entry):
+    """Path of a new file. Never an old one: an open project may be using the previous download."""
+    base = os.path.join(folder(), _file_name(entry))
+    path, number = base + '.gpkg', 1
+    with _LOCK:  # the same dataset may be downloading twice
+        while path in _TAKEN or os.path.exists(path):
+            number += 1
+            path = '{}_{}.gpkg'.format(base, number)
+        _TAKEN.add(path)
+    return path
+
+
+def _save(source, entry, feedback=None):
     options = QgsVectorFileWriter.SaveVectorOptions()
     options.driverName = 'GPKG'
-    options.layerName = entry['id']
+    options.layerName = _file_name(entry)
     options.layerOptions = ['FID=gpkg_fid']
-    base = os.path.join(folder(), re.sub(r'[^\w-]', '_', entry['id']))
-    # Never overwrite: an open project may be using the previous download
-    path, number = base + '.gpkg', 1
-    while os.path.exists(path):
-        number += 1
-        path = '{}_{}.gpkg'.format(base, number)
-    result = QgsVectorFileWriter.writeAsVectorFormatV3(
-        source, path, QgsProject.instance().transformContext(), options)
-    if result[0] != QgsVectorFileWriter.WriterError.NoError:
-        raise net.DownloadError(result[1])
-    return path
+    options.feedback = feedback
+    path = _new_path(entry)
+    # An empty context: nothing is transformed, and the one of the project belongs to the main thread
+    result = QgsVectorFileWriter.writeAsVectorFormatV3(source, path, QgsCoordinateTransformContext(), options)
+    if result[0] == QgsVectorFileWriter.WriterError.NoError:
+        return path
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    if feedback is not None and feedback.isCanceled():
+        raise net.Cancelled()
+    raise net.DownloadError(result[1] or 'The dataset could not be stored')
+
+
+def _set_style(polygons, classes):
+    """Style that lets the map below be seen: only the outlines, or see-through colours if there are classes."""
+    fields = polygons.fields()
+    field = fields.indexOf(classes['field']) if classes else -1
+    if field < 0:
+        polygons.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple(
+            {'style': 'no', 'outline_color': OUTLINE, 'outline_width': '0.3'})))
+        return
+    label = fields.indexOf(classes.get('label', ''))
+    label = field if label < 0 else label
+    request = QgsFeatureRequest().setFlags(Qgis.FeatureRequestFlag.NoGeometry).setSubsetOfAttributes([field, label])
+    found = {str(feature[field]): (feature[field], str(feature[label])) for feature in polygons.getFeatures(request)}
+    colors = classes['colors']
+    order = [key for key in colors if key in found] + sorted(key for key in found if key not in colors)
+    categories = []
+    for key in order:
+        symbol = QgsFillSymbol.createSimple(
+            {'color': colors.get(key, '#808080'), 'outline_color': '#333333', 'outline_width': '0.1'})
+        value, name = found[key]
+        categories.append(QgsRendererCategory(value, symbol, key if name == key else '{}: {}'.format(key, name)))
+    polygons.setRenderer(QgsCategorizedSymbolRenderer(classes['field'], categories))
+    polygons.setOpacity(0.5)
 
 
 def layer(path, entry, suffix=''):
     """Open a downloaded dataset as a layer."""
-    result = QgsVectorLayer('{}|layername={}'.format(path, entry['id']), entry['name'] + suffix, 'ogr')
+    result = QgsVectorLayer('{}|layername={}'.format(path, _file_name(entry)), entry['name'] + suffix, 'ogr')
     if result.isValid():  # the GeoPackage does not keep the IAU code
         result.setCrs(body_crs.body_crs(BODIES[entry['body']]))
+        if result.geometryType() == Qgis.GeometryType.Polygon:
+            _set_style(result, entry.get('classes'))
     return result

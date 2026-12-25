@@ -21,13 +21,16 @@ def get(url, feedback=None):
     if feedback is not None and feedback.isCanceled():
         raise Cancelled()
     if error != QgsBlockingNetworkRequest.ErrorCode.NoError:
-        raise DownloadError(request.errorMessage())
+        raise DownloadError(request.errorMessage() or 'No answer from {}'.format(QUrl(url).host()))
     return bytes(request.reply().content())
 
 
 def get_json(url, feedback=None):
-    """Return the decoded JSON body of url."""
+    """Return the JSON object in the body of url."""
     try:
-        return json.loads(get(url, feedback).decode('utf-8'))
-    except ValueError as error:
-        raise DownloadError('Unexpected answer from {}'.format(QUrl(url).host())) from error
+        answer = json.loads(get(url, feedback).decode('utf-8'))
+    except ValueError:
+        answer = None
+    if not isinstance(answer, dict):
+        raise DownloadError('Unexpected answer from {}'.format(QUrl(url).host()))
+    return answer

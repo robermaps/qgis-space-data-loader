@@ -100,10 +100,10 @@ class Iface(QObject):
     def removeToolBarIcon(self, action):  # noqa: N802
         self.actions.remove(action)
 
-    def addPluginToMenu(self, name, action):  # noqa: N802
+    def addPluginToWebMenu(self, name, action):  # noqa: N802
         self.actions.append(action)
 
-    def removePluginMenu(self, name, action):  # noqa: N802
+    def removePluginWebMenu(self, name, action):  # noqa: N802
         self.actions.remove(action)
 
     def addDockWidget(self, area, dock):  # noqa: N802
@@ -183,7 +183,7 @@ class PanelTest(unittest.TestCase):
 
     def test_add_and_reload(self):
         """Two maps and one dataset of Mars line up and survive saving the project."""
-        for key in ('trek_Mars_Viking_MDIM21_ClrMosaic_global_232m', 'opm_mars_hillshade', 'opm_mars_albedo'):
+        for key in ('trek:Mars_Viking_MDIM21_ClrMosaic_global_232m', 'opm:mars_hillshade', 'opm:mars_albedo'):
             self.dock.add(ENTRIES[key])
             self.wait()
         project = QgsProject.instance()
@@ -209,13 +209,13 @@ class PanelTest(unittest.TestCase):
 
     def test_polar_and_other_body(self):
         """A polar map uses its projection; adding another body moves the project to it."""
-        self.dock.add(ENTRIES['usgs_ceres_npole_Ceres_FC_HAMO_NPole'])
+        self.dock.add(ENTRIES['usgs:ceres_npole_Ceres_FC_HAMO_NPole'])
         self.wait()
         self.assertFalse(QgsProject.instance().crs().isGeographic())
         self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['ceres']))
         self.picture('ceres')
-        for key, button, count in (('usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC', 'Hide those layers', 2),
-                                   ('opm_moon_albedo', 'Hide those layers', 3), ('opm_mars_viking', 'New project', 1)):
+        for key, button, count in (('usgs:pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC', 'Hide those layers', 2),
+                                   ('opm:moon_albedo', 'Hide those layers', 3), ('opm:mars_viking', 'New project', 1)):
             self.answer(button)
             self.dock.add(ENTRIES[key])
             self.wait()
@@ -239,10 +239,10 @@ class PanelTest(unittest.TestCase):
         """Mars next to the Earth: metres stay metres, in maps in metres and in degrees."""
         self.earth()
         self.answer('Compare sizes')
-        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.dock.add(ENTRIES['opm:mars_viking'])
         self.wait()
         self.answer('Compare sizes')
-        self.dock.add(ENTRIES['trek_LRO_WAC_Mosaic_Global_303ppd_v02'])
+        self.dock.add(ENTRIES['trek:LRO_WAC_Mosaic_Global_303ppd_v02'])
         self.wait()
         project = QgsProject.instance()
         self.assertEqual(project.crs().authid(), 'EPSG:3857')
@@ -263,12 +263,12 @@ class PanelTest(unittest.TestCase):
 
     def test_compare_with_degrees(self):
         """A map in degrees that was already there is cut like the new one."""
-        self.dock.add(ENTRIES['trek_Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m'])
+        self.dock.add(ENTRIES['trek:Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m'])
         self.wait()
         venus = list(QgsProject.instance().mapLayers().values())[0]
         self.assertAlmostEqual(venus.extent().yMaximum(), 90, places=1)
         self.answer('Compare sizes')
-        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.dock.add(ENTRIES['opm:mars_viking'])
         self.wait()
         self.assertAlmostEqual(venus.extent().yMaximum(), 85.05, places=1)
         self.assertTrue(crs.same_body(venus.crs(), BODIES['venus']))
@@ -289,9 +289,9 @@ class PanelTest(unittest.TestCase):
         """Mercury keeps its size when the project or its layers change by other means."""
         expected = 2 * math.pi * 2440530
         project = QgsProject.instance()
-        self.dock.add(ENTRIES['usgs_mercury_simp_cyl_MESSENGER_Color'])
+        self.dock.add(ENTRIES['usgs:mercury_simp_cyl_MESSENGER_Color'])
         self.wait()
-        mars = raster.layer(ENTRIES['opm_mars_viking'], BODIES['mars'])
+        mars = raster.layer(ENTRIES['opm:mars_viking'], BODIES['mars'])
         project.addMapLayer(mars)
         project.setCrs(mars.crs(), True)
         self.wait()
@@ -311,7 +311,7 @@ class PanelTest(unittest.TestCase):
         self.wait()
         self.assertAlmostEqual(self.mercury_width()[0] / expected, 1, places=4)
         self.answer('Compare sizes')
-        self.dock.add(ENTRIES['opm_mercury_basemap'])
+        self.dock.add(ENTRIES['opm:mercury_basemap'])
         self.wait()
         self.assertEqual(project.crs().authid(), 'IAU_2015:49990')
         self.assertEqual(len(self.mercury_width()), 2)
@@ -326,7 +326,7 @@ class PanelTest(unittest.TestCase):
         self.assertEqual((old.isValid(), old.authid(), crs.in_degrees(old)), (True, '', True))
         points = QgsVectorLayer('Point', 'Names', 'memory')
         points.setCrs(old)
-        mars = raster.layer(ENTRIES['opm_mars_viking'], BODIES['mars'])
+        mars = raster.layer(ENTRIES['opm:mars_viking'], BODIES['mars'])
         project.addMapLayers([mars, points])
         project.setCrs(mars.crs(), True)
         context = QgsCoordinateTransformContext()
@@ -346,9 +346,9 @@ class PanelTest(unittest.TestCase):
 
     def test_vector_sizes(self):
         """Vector data in degrees keep the size of their body next to another one."""
-        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.dock.add(ENTRIES['opm:mars_viking'])
         self.wait()
-        for key, radius in (('usgs_names_mercury_point', 2440530), ('usgs_names_bennu_poly', None)):
+        for key, radius in (('usgs:names_mercury_point', 2440530), ('usgs:names_bennu_poly', None)):
             self.answer('Compare sizes')
             self.dock.add(ENTRIES[key])
             self.wait()
@@ -361,10 +361,10 @@ class PanelTest(unittest.TestCase):
 
     def test_keep_poles(self):
         """Without "Compare sizes" the maps in degrees stay whole."""
-        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.dock.add(ENTRIES['opm:mars_viking'])
         self.wait()
         self.dock.project_crs.setChecked(False)
-        self.dock.add(ENTRIES['trek_Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m'])
+        self.dock.add(ENTRIES['trek:Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m'])
         self.wait()
         tops = [layer.extent().yMaximum() for layer in QgsProject.instance().mapLayers().values()
                 if layer.crs().isGeographic()]
@@ -373,9 +373,9 @@ class PanelTest(unittest.TestCase):
 
     def test_change_project_by_hand(self):
         """The user moves a project with a planet to the usual systems of the Earth."""
-        self.dock.add(ENTRIES['opm_mars_viking'])
+        self.dock.add(ENTRIES['opm:mars_viking'])
         self.wait()
-        self.dock.add(ENTRIES['trek_Mars_Viking_MDIM21_ClrMosaic_global_232m'])
+        self.dock.add(ENTRIES['trek:Mars_Viking_MDIM21_ClrMosaic_global_232m'])
         self.wait()
         for code in ('EPSG:3857', 'EPSG:4326'):
             QgsProject.instance().setCrs(QgsCoordinateReferenceSystem(code), True)
@@ -385,7 +385,7 @@ class PanelTest(unittest.TestCase):
         """A project that already shows the Earth."""
         self.earth()
         self.answer('Hide those layers')
-        self.dock.add(ENTRIES['opm_moon_albedo'])
+        self.dock.add(ENTRIES['opm:moon_albedo'])
         self.wait()
         self.assertTrue(crs.same_body(QgsProject.instance().crs(), BODIES['moon']))
 

@@ -1,6 +1,7 @@
 """The bundled catalogue (catalog.json) of bodies, providers and layers."""
 import json
 import os
+import textwrap
 
 with open(os.path.join(os.path.dirname(__file__), 'catalog.json'), encoding='utf-8') as _file:
     _DATA = json.load(_file)
@@ -8,6 +9,11 @@ with open(os.path.join(os.path.dirname(__file__), 'catalog.json'), encoding='utf
 PROVIDERS = _DATA['providers']
 BODIES = _DATA['bodies']
 LAYERS = _DATA['layers']
+
+
+def summary(text):
+    """Beginning of a long description, in whole words."""
+    return textwrap.shorten(text or '', 600, placeholder='\u2026')
 
 
 def credit(entry):

@@ -317,7 +317,7 @@
  },
  "layers": [
   {
-   "id": "opm_mars_basemap",
+   "id": "opm:mars_basemap",
    "body": "mars",
    "name": "OPM Mars Basemap v0.2",
    "provider": "opm",
@@ -330,7 +330,7 @@
    "credit": "NASA/MOLA/TES, IAU/USGS"
   },
   {
-   "id": "opm_mars_viking",
+   "id": "opm:mars_viking",
    "body": "mars",
    "name": "Mars Viking MDIM2.1",
    "provider": "opm",
@@ -343,7 +343,7 @@
    "credit": "NASA/Viking/USGS"
   },
   {
-   "id": "opm_mars_mola_shaded",
+   "id": "opm:mars_mola_shaded",
    "body": "mars",
    "name": "Mars Shaded Colour MOLA Elevation",
    "provider": "opm",
@@ -356,7 +356,7 @@
    "credit": "NASA/MGS/MOLA"
   },
   {
-   "id": "opm_mars_mola_colour",
+   "id": "opm:mars_mola_colour",
    "body": "mars",
    "name": "Mars Colour MOLA Elevation",
    "provider": "opm",
@@ -369,7 +369,7 @@
    "credit": "NASA/MGS/MOLA"
   },
   {
-   "id": "opm_mars_mola_grey",
+   "id": "opm:mars_mola_grey",
    "body": "mars",
    "name": "Mars Shaded Grayscale MOLA Elevation",
    "provider": "opm",
@@ -382,7 +382,7 @@
    "credit": "NASA/MGS/MOLA"
   },
   {
-   "id": "opm_mars_texture",
+   "id": "opm:mars_texture",
    "body": "mars",
    "name": "Mars Shaded Surface Texture",
    "provider": "opm",
@@ -395,7 +395,7 @@
    "credit": "Celestia/praesepe"
   },
   {
-   "id": "opm_mars_hillshade",
+   "id": "opm:mars_hillshade",
    "body": "mars",
    "name": "Mars Hillshade",
    "provider": "opm",
@@ -408,7 +408,7 @@
    "credit": "NASA/MGS/MOLA"
   },
   {
-   "id": "opm_mercury_basemap",
+   "id": "opm:mercury_basemap",
    "body": "mercury",
    "name": "OPM Mercury Basemap v0.1 (draft)",
    "provider": "opm",
@@ -421,7 +421,7 @@
    "credit": "NASA/JHUAPL/MESSENGER, PLANMAP"
   },
   {
-   "id": "opm_moon_basemap",
+   "id": "opm:moon_basemap",
    "body": "moon",
    "name": "OPM Moon Basemap v0.1",
    "provider": "opm",
@@ -434,7 +434,7 @@
    "credit": "NASA/LOLA/USGS, IAU"
   },
   {
-   "id": "opm_moon_albedo",
+   "id": "opm:moon_albedo",
    "body": "moon",
    "name": "Moon Hillshaded Albedo",
    "provider": "opm",
@@ -447,7 +447,7 @@
    "credit": "NASA/LOLA/USGS"
   },
   {
-   "id": "opm_phobos_viking",
+   "id": "opm:phobos_viking",
    "body": "phobos",
    "name": "Phobos Viking Mosaic",
    "provider": "opm",
@@ -460,7 +460,7 @@
    "credit": "NASA/Viking/USGS/DLR"
   },
   {
-   "id": "trek_Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m",
+   "id": "trek:Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m",
    "body": "mercury",
    "name": "MESSENGER MDIS Mosaic",
    "provider": "trek",
@@ -472,7 +472,7 @@
    "url": "https://trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m",
+   "id": "trek:Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m",
    "body": "mercury",
    "name": "MESSENGER MDIS Enhanced Color",
    "provider": "trek",
@@ -484,7 +484,7 @@
    "url": "https://trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m",
+   "id": "trek:Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m",
    "body": "venus",
    "name": "Magellan Colorized Radar",
    "provider": "trek",
@@ -496,7 +496,7 @@
    "url": "https://trek.nasa.gov/tiles/Venus/EQ/Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Venus_Magellan_LeftLook_mosaic_global_75m",
+   "id": "trek:Venus_Magellan_LeftLook_mosaic_global_75m",
    "body": "venus",
    "name": "Magellan Radar Mosaic (left look)",
    "provider": "trek",
@@ -508,7 +508,7 @@
    "url": "https://trek.nasa.gov/tiles/Venus/EQ/Venus_Magellan_LeftLook_mosaic_global_75m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_LRO_WAC_Mosaic_Global_303ppd_v02",
+   "id": "trek:LRO_WAC_Mosaic_Global_303ppd_v02",
    "body": "moon",
    "name": "LRO WAC Mosaic",
    "provider": "trek",
@@ -520,7 +520,7 @@
    "url": "https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_LRO_LOLA_ClrShade_Global_128ppd_v04",
+   "id": "trek:LRO_LOLA_ClrShade_Global_128ppd_v04",
    "body": "moon",
    "name": "LOLA Color Shaded Relief",
    "provider": "trek",
@@ -532,7 +532,7 @@
    "url": "https://trek.nasa.gov/tiles/Moon/EQ/LRO_LOLA_ClrShade_Global_128ppd_v04/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Mars_Viking_MDIM21_ClrMosaic_global_232m",
+   "id": "trek:Mars_Viking_MDIM21_ClrMosaic_global_232m",
    "body": "mars",
    "name": "Viking MDIM2.1 Color Mosaic",
    "provider": "trek",
@@ -544,7 +544,7 @@
    "url": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Mars_MGS_MOLA_ClrShade_merge_global_463m",
+   "id": "trek:Mars_MGS_MOLA_ClrShade_merge_global_463m",
    "body": "mars",
    "name": "MOLA Color Shaded Relief",
    "provider": "trek",
@@ -556,7 +556,7 @@
    "url": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_MGS_MOLA_ClrShade_merge_global_463m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Mars_MOLA_blend200ppx_HRSC_ClrShade_clon0dd_200mpp_lzw",
+   "id": "trek:Mars_MOLA_blend200ppx_HRSC_ClrShade_clon0dd_200mpp_lzw",
    "body": "mars",
    "name": "HRSC and MOLA Color Shaded Relief",
    "provider": "trek",
@@ -568,7 +568,7 @@
    "url": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_MOLA_blend200ppx_HRSC_ClrShade_clon0dd_200mpp_lzw/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Vesta_Dawn_HAMO_TrueClr_DLR_global_74ppd_IAU",
+   "id": "trek:Vesta_Dawn_HAMO_TrueClr_DLR_global_74ppd_IAU",
    "body": "vesta",
    "name": "Dawn True Color",
    "provider": "trek",
@@ -580,7 +580,7 @@
    "url": "https://trek.nasa.gov/tiles/Vesta/EQ/Vesta_Dawn_HAMO_TrueClr_DLR_global_74ppd_IAU/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Vesta_Dawn_HAMO_Photo_DLR_global_74ppd_IAU",
+   "id": "trek:Vesta_Dawn_HAMO_Photo_DLR_global_74ppd_IAU",
    "body": "vesta",
    "name": "Dawn Mosaic",
    "provider": "trek",
@@ -592,7 +592,7 @@
    "url": "https://trek.nasa.gov/tiles/Vesta/EQ/Vesta_Dawn_HAMO_Photo_DLR_global_74ppd_IAU/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Ceres_Dawn_FC_DLR_global_59ppd_Feb2016",
+   "id": "trek:Ceres_Dawn_FC_DLR_global_59ppd_Feb2016",
    "body": "ceres",
    "name": "Dawn Mosaic",
    "provider": "trek",
@@ -604,7 +604,7 @@
    "url": "https://trek.nasa.gov/tiles/Ceres/EQ/Ceres_Dawn_FC_DLR_global_59ppd_Feb2016/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Ceres_Dawn_FC_HAMO_ClrShade_DLR_Global_60ppd_Oct2016",
+   "id": "trek:Ceres_Dawn_FC_HAMO_ClrShade_DLR_Global_60ppd_Oct2016",
    "body": "ceres",
    "name": "Dawn Color Shaded Relief",
    "provider": "trek",
@@ -616,7 +616,7 @@
    "url": "https://trek.nasa.gov/tiles/Ceres/EQ/Ceres_Dawn_FC_HAMO_ClrShade_DLR_Global_60ppd_Oct2016/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
   },
   {
-   "id": "trek_Io_GalileoSSI_Voyager_Global_Mosaic_ClrMerge_1km",
+   "id": "trek:Io_GalileoSSI_Voyager_Global_Mosaic_ClrMerge_1km",
    "body": "io",
    "name": "Galileo and Voyager Color Mosaic",
    "provider": "trek",
@@ -628,7 +628,7 @@
    "url": "https://trek.nasa.gov/tiles/Io/EQ/Io_GalileoSSI_Voyager_Global_Mosaic_ClrMerge_1km/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Io_GalileoSSI_Voyager_Global_Mosaic_1km",
+   "id": "trek:Io_GalileoSSI_Voyager_Global_Mosaic_1km",
    "body": "io",
    "name": "Galileo and Voyager Mosaic",
    "provider": "trek",
@@ -640,7 +640,7 @@
    "url": "https://trek.nasa.gov/tiles/Io/EQ/Io_GalileoSSI_Voyager_Global_Mosaic_1km/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_20150218_europa_global_map_20000x10000",
+   "id": "trek:20150218_europa_global_map_20000x10000",
    "body": "europa",
    "name": "Galileo and Voyager Color Mosaic",
    "provider": "trek",
@@ -652,7 +652,7 @@
    "url": "https://trek.nasa.gov/tiles/Europa/EQ/20150218_europa_global_map_20000x10000/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Europa_Voyager_GalileoSSI_global_mosaic_500m",
+   "id": "trek:Europa_Voyager_GalileoSSI_global_mosaic_500m",
    "body": "europa",
    "name": "Galileo and Voyager Mosaic",
    "provider": "trek",
@@ -664,7 +664,7 @@
    "url": "https://trek.nasa.gov/tiles/Europa/EQ/Europa_Voyager_GalileoSSI_global_mosaic_500m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m",
+   "id": "trek:Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m",
    "body": "ganymede",
    "name": "Galileo and Voyager Color Mosaic",
    "provider": "trek",
@@ -676,7 +676,7 @@
    "url": "https://trek.nasa.gov/tiles/Ganymede/EQ/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Ganymede_global_equi_000_359m_Juno",
+   "id": "trek:Ganymede_global_equi_000_359m_Juno",
    "body": "ganymede",
    "name": "Juno, Galileo and Voyager Mosaic",
    "provider": "trek",
@@ -688,7 +688,7 @@
    "url": "https://trek.nasa.gov/tiles/Ganymede/EQ/Ganymede_global_equi_000_359m_Juno/1.0.0/default/default028mm/{z}/{y}/{x}.png"
   },
   {
-   "id": "trek_Titan_ISS_P19658_Mosaic_Global_4km",
+   "id": "trek:Titan_ISS_P19658_Mosaic_Global_4km",
    "body": "titan",
    "name": "Cassini ISS Mosaic",
    "provider": "trek",
@@ -701,7 +701,7 @@
    "lon_shift": 180
   },
   {
-   "id": "trek_Titan_global_32ppd_ColorRatio_v2",
+   "id": "trek:Titan_global_32ppd_ColorRatio_v2",
    "body": "titan",
    "name": "Cassini VIMS Color Ratio",
    "provider": "trek",
@@ -714,7 +714,7 @@
    "lon_shift": 180
   },
   {
-   "id": "trek_Titan_SAR_HiSAR_MosaicThru_T104_Jan2015_clon180_128ppd",
+   "id": "trek:Titan_SAR_HiSAR_MosaicThru_T104_Jan2015_clon180_128ppd",
    "body": "titan",
    "name": "Cassini Radar (SAR and HiSAR)",
    "provider": "trek",
@@ -727,7 +727,7 @@
    "lon_shift": 180
   },
   {
-   "id": "murray_ctx",
+   "id": "murray:ctx",
    "body": "mars",
    "name": "CTX Global Mosaic (beta01, about 5 m/pixel)",
    "provider": "murray",
@@ -740,7 +740,7 @@
    "description": "Preliminary uncontrolled mosaic of Context Camera images."
   },
   {
-   "id": "opm_mars_nomenclature",
+   "id": "opm:mars_nomenclature",
    "body": "mars",
    "name": "Nomenclature (polygons)",
    "provider": "opm",
@@ -751,7 +751,7 @@
    "large": false
   },
   {
-   "id": "opm_mars_contours_lines",
+   "id": "opm:mars_contours_lines",
    "body": "mars",
    "name": "Topographic contours, 200 m (lines)",
    "provider": "opm",
@@ -762,7 +762,7 @@
    "large": true
   },
   {
-   "id": "opm_mars_contours_polygons",
+   "id": "opm:mars_contours_polygons",
    "body": "mars",
    "name": "Topographic contours, 200 m (polygons)",
    "provider": "opm",
@@ -773,7 +773,7 @@
    "large": true
   },
   {
-   "id": "opm_mars_albedo",
+   "id": "opm:mars_albedo",
    "body": "mars",
    "name": "TES albedo (7 classes)",
    "provider": "opm",
@@ -781,10 +781,22 @@
    "service": "carto",
    "table": "opm_499_mars_albedo_tes_7classes",
    "page": 20000,
-   "large": false
+   "large": false,
+   "classes": {
+    "field": "dn",
+    "colors": {
+     "0": "#1a1a1a",
+     "60": "#404040",
+     "107": "#666666",
+     "149": "#8c8c8c",
+     "187": "#b2b2b2",
+     "222": "#d9d9d9",
+     "255": "#ffffff"
+    }
+   }
   },
   {
-   "id": "opm_moon_nomenclature",
+   "id": "opm:moon_nomenclature",
    "body": "moon",
    "name": "Nomenclature (polygons)",
    "provider": "opm",
@@ -795,7 +807,7 @@
    "large": false
   },
   {
-   "id": "opm_moon_contours",
+   "id": "opm:moon_contours",
    "body": "moon",
    "name": "Topographic contours, 1 km",
    "provider": "opm",
@@ -806,7 +818,7 @@
    "large": true
   },
   {
-   "id": "opm_moon_luna_sites",
+   "id": "opm:moon_luna_sites",
    "body": "moon",
    "name": "Luna landing sites",
    "provider": "opm",
@@ -817,7 +829,7 @@
    "large": false
   },
   {
-   "id": "opm_moon_apollo_sites",
+   "id": "opm:moon_apollo_sites",
    "body": "moon",
    "name": "Apollo landing sites",
    "provider": "opm",
@@ -828,7 +840,7 @@
    "large": false
   },
   {
-   "id": "usgs_mars_geology_units",
+   "id": "usgs:mars_geology_units",
    "body": "mars",
    "name": "Global geologic map: units",
    "provider": "usgs_vector",
@@ -837,10 +849,60 @@
    "url": "https://astrogeology.usgs.gov/pygeoapi/collections/mars/sim3292_global_geologic_map/units",
    "page": 50,
    "large": true,
-   "credit": "Tanaka et al. (2014), USGS SIM 3292"
+   "credit": "Tanaka et al. (2014), USGS SIM 3292",
+   "classes": {
+    "field": "unit",
+    "label": "unitdesc",
+    "colors": {
+     "eNh": "#63321d",
+     "eNhm": "#795928",
+     "mNh": "#974c2c",
+     "mNhm": "#ac7e39",
+     "lNh": "#c7683f",
+     "Nhu": "#ca9f5f",
+     "Nhe": "#d79174",
+     "HNhu": "#dbbd92",
+     "eHh": "#e6bba8",
+     "Nve": "#701018",
+     "lNv": "#7e2057",
+     "eHv": "#a41723",
+     "Hve": "#ae2c78",
+     "lHv": "#d91f2e",
+     "lHvf": "#d14597",
+     "AHv": "#e64e5b",
+     "Av": "#dd76b2",
+     "Ave": "#ed838c",
+     "lAv": "#e9a6cd",
+     "lAvf": "#f5b8bd",
+     "HNt": "#395922",
+     "eHt": "#2a7e46",
+     "Ht": "#639b3b",
+     "Hto": "#44c16d",
+     "lHt": "#91c76b",
+     "Htu": "#88d7a3",
+     "AHtu": "#c3e0ae",
+     "HNb": "#867713",
+     "eHb": "#c4ae1c",
+     "lHb": "#e4cf44",
+     "eAb": "#eddf82",
+     "lHl": "#279b8f",
+     "mAl": "#85e0d7",
+     "Hp": "#1f3a7a",
+     "Hpe": "#1e7cab",
+     "Hpu": "#325ec7",
+     "Ap": "#49addf",
+     "Apu": "#7a98de",
+     "lApc": "#9ad1ed",
+     "lApd": "#c6d3f1",
+     "ANa": "#64358d",
+     "Aa": "#9a67c5",
+     "lAa": "#ceb5e3",
+     "AHi": "#ffff33"
+    }
+   }
   },
   {
-   "id": "usgs_mars_geology_contacts",
+   "id": "usgs:mars_geology_contacts",
    "body": "mars",
    "name": "Global geologic map: contacts",
    "provider": "usgs_vector",
@@ -852,7 +914,7 @@
    "credit": "Tanaka et al. (2014), USGS SIM 3292"
   },
   {
-   "id": "usgs_mars_geology_structure",
+   "id": "usgs:mars_geology_structure",
    "body": "mars",
    "name": "Global geologic map: structures",
    "provider": "usgs_vector",
@@ -864,7 +926,7 @@
    "credit": "Tanaka et al. (2014), USGS SIM 3292"
   },
   {
-   "id": "usgs_mars_craters",
+   "id": "usgs:mars_craters",
    "body": "mars",
    "name": "Robbins crater database",
    "provider": "usgs_vector",
@@ -876,7 +938,7 @@
    "credit": "Robbins and Hynek (2012)"
   },
   {
-   "id": "usgs_mars_hirise_footprints",
+   "id": "usgs:mars_hirise_footprints",
    "body": "mars",
    "name": "HiRISE observation footprints (equatorial)",
    "provider": "usgs_vector",
@@ -888,7 +950,7 @@
    "credit": "NASA/JPL/University of Arizona, PDS ODE"
   },
   {
-   "id": "usgs_names_bennu_poly",
+   "id": "usgs:names_bennu_poly",
    "body": "bennu",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -899,7 +961,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_bennu_point",
+   "id": "usgs:names_bennu_point",
    "body": "bennu",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -910,7 +972,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_bennu_simp_cyl_Bennu_Global_Mosaic",
+   "id": "usgs:bennu_simp_cyl_Bennu_Global_Mosaic",
    "body": "bennu",
    "name": "Bennu Global Image Mosaic",
    "provider": "usgs",
@@ -919,7 +981,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/bennu_simp_cyl.map&",
    "layer": "Bennu_Global_Mosaic",
    "crs": "geographic",
-   "description": "This global map of asteroid Bennu’s surface is a mosaic of images collected during OSIRIS-REx’s Preliminary Survey phase using the spacecraft’s long-range PolyCam camera. The mosaic uses the Simple Cylidrical map projections with known distortions due the irregular shaped of Bennu. The resolution is ~87.26 pixels/degree (0.05 meters/pixel) using a radius for Bennu at 250m. At linear stretch from 0 to 0.0442 and using a gamma stretch of 1.15 to 8bit (0 to 255) was applied to the original file called Global_FB34_FB56_ShapeV28_GroundControl_MinnaertPhase30_band01_PAN.cub. Date Taken: March 19, 20",
+   "description": "This global map of asteroid Bennu’s surface is a mosaic of images collected during OSIRIS-REx’s Preliminary Survey phase using the spacecraft’s long-range PolyCam camera. The mosaic uses the Simple Cylidrical map projections with known distortions due the irregular shaped of Bennu. The resolution is ~87.26 pixels/degree (0.05 meters/pixel) using a radius for Bennu at 250m. At linear stretch from 0 to 0.0442 and using a gamma stretch of 1.15 to 8bit (0 to 255) was applied to the original file called Global_FB34_FB56_ShapeV28_GroundControl_MinnaertPhase30_band01_PAN.cub. Date Taken: March 19,…",
    "resolution": 0.05,
    "bounds": [
     -180,
@@ -929,7 +991,7 @@
    ]
   },
   {
-   "id": "usgs_names_ceres_poly",
+   "id": "usgs:names_ceres_poly",
    "body": "ceres",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -940,7 +1002,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_ceres_point",
+   "id": "usgs:names_ceres_point",
    "body": "ceres",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -951,7 +1013,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_ceres_npole_Ceres_FC_HAMO_NPole",
+   "id": "usgs:ceres_npole_Ceres_FC_HAMO_NPole",
    "body": "ceres",
    "name": "Dawn Ceres FC HAMO NPole",
    "provider": "usgs",
@@ -960,7 +1022,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/ceres_npole.map&",
    "layer": "Ceres_FC_HAMO_NPole",
    "crs": "north",
-   "description": "The Dawn framing camera (FC) acquired clear filter images of Ceres with a resolution of about 140 m/pixels during the High Altitude Mapping Orbit (HAMO). DLR ortho-rectified these images and produced polar controlled mosaics of Ceres at 140m/p. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Ceres High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 http://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E. Kersten(1), K.-D. Matz(1), F. Preusker(1),",
+   "description": "The Dawn framing camera (FC) acquired clear filter images of Ceres with a resolution of about 140 m/pixels during the High Altitude Mapping Orbit (HAMO). DLR ortho-rectified these images and produced polar controlled mosaics of Ceres at 140m/p. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Ceres High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 http://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E. Kersten(1), K.-D. Matz(1), F.…",
    "resolution": 140.0,
    "bounds": [
     -940030.0,
@@ -971,7 +1033,7 @@
    "radius": 470000
   },
   {
-   "id": "usgs_ceres_simp_cyl_Ceres_FC_global",
+   "id": "usgs:ceres_simp_cyl_Ceres_FC_global",
    "body": "ceres",
    "name": "Ceres FC Global Mosaic",
    "provider": "usgs",
@@ -980,7 +1042,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/ceres_simp_cyl.map&",
    "layer": "Ceres_FC_global",
    "crs": "geographic",
-   "description": "The Dawn framing camera (FC) acquired images of Ceres during approach in 2015. DLR map projected these images at ~59 pixels/degree (140m/pixel) and produced a global controlled mosaic of Ceres released in Feb. 2016. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Authors: Th. Roatsch(1), E. Kersten(1), K.-D. Matz(1), F. Preusker(1), F. Scholten(1), R. Jaumann(1), C. A. Raymond(2), and C. T. Russell(3) (1) Institute of Planetary Research, German Aerospace Center (DLR), Berlin, Germany; (2) Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA; (3) Institute of Geophysics, ",
+   "description": "The Dawn framing camera (FC) acquired images of Ceres during approach in 2015. DLR map projected these images at ~59 pixels/degree (140m/pixel) and produced a global controlled mosaic of Ceres released in Feb. 2016. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Authors: Th. Roatsch(1), E. Kersten(1), K.-D. Matz(1), F. Preusker(1), F. Scholten(1), R. Jaumann(1), C. A. Raymond(2), and C. T. Russell(3) (1) Institute of Planetary Research, German Aerospace Center (DLR), Berlin, Germany; (2) Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA; (3) Institute of Geophysics,…",
    "resolution": 140.0,
    "bounds": [
     -180,
@@ -990,7 +1052,7 @@
    ]
   },
   {
-   "id": "usgs_names_eros_point",
+   "id": "usgs:names_eros_point",
    "body": "eros",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1001,7 +1063,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_gaspra_point",
+   "id": "usgs:names_gaspra_point",
    "body": "gaspra",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1012,7 +1074,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_ida_point",
+   "id": "usgs:names_ida_point",
    "body": "ida",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1023,7 +1085,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_itokawa_point",
+   "id": "usgs:names_itokawa_point",
    "body": "itokawa",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1034,7 +1096,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_mathilde_point",
+   "id": "usgs:names_mathilde_point",
    "body": "mathilde",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1045,7 +1107,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_ryugu_simp_cyl_Ryugu_tvf_mosaic",
+   "id": "usgs:ryugu_simp_cyl_Ryugu_tvf_mosaic",
    "body": "ryugu",
    "name": "Ryugu TVF Image Mosaic",
    "provider": "usgs",
@@ -1064,7 +1126,7 @@
    ]
   },
   {
-   "id": "usgs_names_vesta_poly",
+   "id": "usgs:names_vesta_poly",
    "body": "vesta",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1075,7 +1137,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_vesta_point",
+   "id": "usgs:names_vesta_point",
    "body": "vesta",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1086,7 +1148,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_vesta_npole_Dawn_HAMO_north",
+   "id": "usgs:vesta_npole_Dawn_HAMO_north",
    "body": "vesta",
    "name": "Vesta HAMO North Pole Mosaic",
    "provider": "usgs",
@@ -1095,7 +1157,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/vesta_npole.map&",
    "layer": "Dawn_HAMO_north",
    "crs": "north",
-   "description": "The Dawn framing camera (FC) acquired about 2500 clear filter images of Vesta with a resolution of about 70 m/pixels during the High Altitude Mapping Orbit (HAMO) in fall 2011. DLR ortho-rectified these images and produced a global high resolution controlled mosaic of Vesta. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Vesta High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 https://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E. Kersten(1)",
+   "description": "The Dawn framing camera (FC) acquired about 2500 clear filter images of Vesta with a resolution of about 70 m/pixels during the High Altitude Mapping Orbit (HAMO) in fall 2011. DLR ortho-rectified these images and produced a global high resolution controlled mosaic of Vesta. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Vesta High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 https://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E.…",
    "resolution": 70.0,
    "bounds": [
     -509990.0,
@@ -1105,7 +1167,7 @@
    ]
   },
   {
-   "id": "usgs_vesta_simp_cyl_Dawn_HAMO_global",
+   "id": "usgs:vesta_simp_cyl_Dawn_HAMO_global",
    "body": "vesta",
    "name": "Vesta HAMO Global Mosaic",
    "provider": "usgs",
@@ -1114,7 +1176,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/vesta_simp_cyl.map&",
    "layer": "Dawn_HAMO_global",
    "crs": "geographic",
-   "description": "The Dawn framing camera (FC) acquired about 2500 clear filter images of Vesta with a resolution of about 70 m/pixels during the High Altitude Mapping Orbit (HAMO) in fall 2011. DLR ortho-rectified these images and produced a global high resolution controlled mosaic of Vesta. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Vesta High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 https://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E. Kersten(1)",
+   "description": "The Dawn framing camera (FC) acquired about 2500 clear filter images of Vesta with a resolution of about 70 m/pixels during the High Altitude Mapping Orbit (HAMO) in fall 2011. DLR ortho-rectified these images and produced a global high resolution controlled mosaic of Vesta. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Vesta High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 https://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E.…",
    "resolution": 70.0,
    "bounds": [
     -180,
@@ -1124,7 +1186,7 @@
    ]
   },
   {
-   "id": "usgs_vesta_spole_Dawn_HAMO_south",
+   "id": "usgs:vesta_spole_Dawn_HAMO_south",
    "body": "vesta",
    "name": "Vesta HAMO South Pole Mosaic",
    "provider": "usgs",
@@ -1133,7 +1195,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/asteroid_belt/vesta_spole.map&",
    "layer": "Dawn_HAMO_south",
    "crs": "south",
-   "description": "The Dawn framing camera (FC) acquired about 2500 clear filter images of Vesta with a resolution of about 70 m/pixels during the High Altitude Mapping Orbit (HAMO) in fall 2011. DLR ortho-rectified these images and produced a global high resolution controlled mosaic of Vesta. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Vesta High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 https://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E. Kersten(1)",
+   "description": "The Dawn framing camera (FC) acquired about 2500 clear filter images of Vesta with a resolution of about 70 m/pixels during the High Altitude Mapping Orbit (HAMO) in fall 2011. DLR ortho-rectified these images and produced a global high resolution controlled mosaic of Vesta. Image credit: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Reference: High resolution Vesta High Altitude Mapping Orbit (HAMO) atlas derived from Dawn framing camera images Planetary and Space Science, Volume 73, Issue 1, December 2012, ISSN 0032-0633 https://dx.doi.org/10.1016/j.pss.2012.08.021 Authors: Th. Roatsch(1), E.…",
    "resolution": 70.0,
    "bounds": [
     -509990.0,
@@ -1143,7 +1205,7 @@
    ]
   },
   {
-   "id": "usgs_names_moon_poly",
+   "id": "usgs:names_moon_poly",
    "body": "moon",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1154,7 +1216,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_moon_point",
+   "id": "usgs:names_moon_point",
    "body": "moon",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1165,7 +1227,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_moon_npole_uv_north_v2",
+   "id": "usgs:moon_npole_uv_north_v2",
    "body": "moon",
    "name": "Clementine uv750 North Pole Basemap v2 Mosaic",
    "provider": "usgs",
@@ -1184,7 +1246,7 @@
    ]
   },
   {
-   "id": "usgs_moon_npole_lo_north",
+   "id": "usgs:moon_npole_lo_north",
    "body": "moon",
    "name": "Lunar Orbiter North Pole Mosaic",
    "provider": "usgs",
@@ -1203,7 +1265,7 @@
    ]
   },
   {
-   "id": "usgs_moon_npole_LRO_WAC_north",
+   "id": "usgs:moon_npole_LRO_WAC_north",
    "body": "moon",
    "name": "LRO WAC North Pole Mosaic",
    "provider": "usgs",
@@ -1222,7 +1284,7 @@
    ]
   },
   {
-   "id": "usgs_moon_npole_LOLA_north",
+   "id": "usgs:moon_npole_LOLA_north",
    "body": "moon",
    "name": "LOLA North Pole Color Shaded Relief",
    "provider": "usgs",
@@ -1241,7 +1303,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_uv_v2",
+   "id": "usgs:moon_simp_cyl_uv_v2",
    "body": "moon",
    "name": "Clementine uv750 Global Basemap v2 Mosaic",
    "provider": "usgs",
@@ -1260,7 +1322,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_uv_lo",
+   "id": "usgs:moon_simp_cyl_uv_lo",
    "body": "moon",
    "name": "Clementine and Lunar Orbiter Hybrid Global Mosaic",
    "provider": "usgs",
@@ -1279,7 +1341,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_LO",
+   "id": "usgs:moon_simp_cyl_LO",
    "body": "moon",
    "name": "Lunar Orbiter Global Mosaic",
    "provider": "usgs",
@@ -1298,7 +1360,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_LROC_WAC",
+   "id": "usgs:moon_simp_cyl_LROC_WAC",
    "body": "moon",
    "name": "LRO WAC Global Mosaic",
    "provider": "usgs",
@@ -1317,7 +1379,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_LOLA_color",
+   "id": "usgs:moon_simp_cyl_LOLA_color",
    "body": "moon",
    "name": "LOLA Color Shaded Relief",
    "provider": "usgs",
@@ -1336,7 +1398,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_LOLA_steel",
+   "id": "usgs:moon_simp_cyl_LOLA_steel",
    "lon_shift": 180,
    "body": "moon",
    "name": "LOLA Color Shaded Relief Steel Ramp",
@@ -1356,7 +1418,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_LOLA_bw",
+   "id": "usgs:moon_simp_cyl_LOLA_bw",
    "body": "moon",
    "name": "LOLA Grayscale Shaded Relief",
    "provider": "usgs",
@@ -1375,7 +1437,7 @@
    ]
   },
   {
-   "id": "usgs_moon_simp_cyl_LOLA_Kaguya_Shade",
+   "id": "usgs:moon_simp_cyl_LOLA_Kaguya_Shade",
    "body": "moon",
    "name": "LOLA and Kaguya Merged Shaded Relief",
    "provider": "usgs",
@@ -1384,7 +1446,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/earth/moon_simp_cyl.map&",
    "layer": "LOLA_Kaguya_Shade",
    "crs": "geographic",
-   "description": "This shaded relief was created from the JAXA Kaguya Terrain Camera (TC) stereo generated DEMs and controlled and merged with the NASA Lunar Reconnaissance Orbiter (LRO) Lunar Orbiter Laser Altimeter (LOLA) as processed by Goddard Space Flight Center and released in 2015 at 512ppd. Reference: Barker, M.K., E. Mazarico, G.A. Neumann, M.T. Zuberc, J. Haruyama, D.E. Smith, (in press), A new lunar digital elevation model from the Lunar Orbiter Laser Altimeter and SELENE Terrain Camera, Icarus, doi:10.1016/j.icarus.2015.07.039. For use, refer to the JAXA Conditions for material usage page (https://j",
+   "description": "This shaded relief was created from the JAXA Kaguya Terrain Camera (TC) stereo generated DEMs and controlled and merged with the NASA Lunar Reconnaissance Orbiter (LRO) Lunar Orbiter Laser Altimeter (LOLA) as processed by Goddard Space Flight Center and released in 2015 at 512ppd. Reference: Barker, M.K., E. Mazarico, G.A. Neumann, M.T. Zuberc, J. Haruyama, D.E. Smith, (in press), A new lunar digital elevation model from the Lunar Orbiter Laser Altimeter and SELENE Terrain Camera, Icarus, doi:10.1016/j.icarus.2015.07.039. For use, refer to the JAXA Conditions for material usage page…",
    "resolution": 100,
    "bounds": [
     -180,
@@ -1395,7 +1457,7 @@
    "terms": "Contains JAXA/SELENE (Kaguya) data: credit JAXA and check its terms before redistributing"
   },
   {
-   "id": "usgs_moon_simp_cyl_KaguyaTC_Ortho",
+   "id": "usgs:moon_simp_cyl_KaguyaTC_Ortho",
    "body": "moon",
    "name": "Kaguya TC Ortho Mosaic",
    "provider": "usgs",
@@ -1404,7 +1466,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/earth/moon_simp_cyl.map&",
    "layer": "KaguyaTC_Ortho",
    "crs": "geographic",
-   "description": "This mosaic represents the Kaguya Terrain Camera (TC) Ortho mosaic. The mosaic is derived from data acquired by the Terrain Camera (TC) instrument aboard the Selenological and Engineering Explorer (SELENE) satellite flown by the Japan Aerospace Exploration Agency (JAXA). The mosaic can be considered a merged best-of version which was produced at 4096 pixels/degree (7.4 meter spatial resolution) and includes images from the low-sun Morning (early or right-to-left low-angle solar illumination) and Evening (late or left-to-right solar illumination) TC mosaics. The Ortho version is termed by the K",
+   "description": "This mosaic represents the Kaguya Terrain Camera (TC) Ortho mosaic. The mosaic is derived from data acquired by the Terrain Camera (TC) instrument aboard the Selenological and Engineering Explorer (SELENE) satellite flown by the Japan Aerospace Exploration Agency (JAXA). The mosaic can be considered a merged best-of version which was produced at 4096 pixels/degree (7.4 meter spatial resolution) and includes images from the low-sun Morning (early or right-to-left low-angle solar illumination) and Evening (late or left-to-right solar illumination) TC mosaics. The Ortho version is termed by the…",
    "resolution": 100,
    "bounds": [
     -180,
@@ -1415,7 +1477,7 @@
    "terms": "Contains JAXA/SELENE (Kaguya) data: credit JAXA and check its terms before redistributing"
   },
   {
-   "id": "usgs_moon_simp_cyl_Moon1M_Quads",
+   "id": "usgs:moon_simp_cyl_Moon1M_Quads",
    "body": "moon",
    "name": "Lunar 1M Quad Charts",
    "provider": "usgs",
@@ -1434,7 +1496,7 @@
    ]
   },
   {
-   "id": "usgs_moon_spole_uv_south_v2",
+   "id": "usgs:moon_spole_uv_south_v2",
    "body": "moon",
    "name": "Clementine uv750 South Pole Basemap v2 Mosaic",
    "provider": "usgs",
@@ -1453,7 +1515,7 @@
    ]
   },
   {
-   "id": "usgs_moon_spole_lo_south",
+   "id": "usgs:moon_spole_lo_south",
    "body": "moon",
    "name": "Lunar Orbiter South Pole Mosaic",
    "provider": "usgs",
@@ -1472,7 +1534,7 @@
    ]
   },
   {
-   "id": "usgs_moon_spole_LRO_WAC_south",
+   "id": "usgs:moon_spole_LRO_WAC_south",
    "body": "moon",
    "name": "LRO WAC South Pole Mosaic",
    "provider": "usgs",
@@ -1491,7 +1553,7 @@
    ]
   },
   {
-   "id": "usgs_moon_spole_LOLA_south",
+   "id": "usgs:moon_spole_LOLA_south",
    "body": "moon",
    "name": "LOLA South Pole Color Shaded Relief",
    "provider": "usgs",
@@ -1510,7 +1572,7 @@
    ]
   },
   {
-   "id": "usgs_names_amalthea_point",
+   "id": "usgs:names_amalthea_point",
    "body": "amalthea",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1521,7 +1583,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_callisto_poly",
+   "id": "usgs:names_callisto_poly",
    "body": "callisto",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1532,7 +1594,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_callisto_point",
+   "id": "usgs:names_callisto_point",
    "body": "callisto",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1543,7 +1605,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_callisto_npole_GALILEO_VOYAGER",
+   "id": "usgs:callisto_npole_GALILEO_VOYAGER",
    "body": "callisto",
    "name": "Callisto North Pole Mosaic",
    "provider": "usgs",
@@ -1552,7 +1614,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/callisto_npole.map&",
    "layer": "GALILEO_VOYAGER",
    "crs": "north",
-   "description": "This north polar map of Callisto utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution, and availability of moderate viewing and sun angles for topography. The average input resolution was 1.0 kilometers/pixel. The resolution ranged from 60 km/pixel for gap fill up to 400 meters/pixel. The map pro",
+   "description": "This north polar map of Callisto utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution, and availability of moderate viewing and sun angles for topography. The average input resolution was 1.0 kilometers/pixel. The resolution ranged from 60 km/pixel for gap fill up to 400 meters/pixel. The map…",
    "resolution": 400.0,
    "bounds": [
     -1753430.0,
@@ -1562,7 +1624,7 @@
    ]
   },
   {
-   "id": "usgs_callisto_simp_cyl_GALILEO_VOYAGER",
+   "id": "usgs:callisto_simp_cyl_GALILEO_VOYAGER",
    "body": "callisto",
    "name": "Callisto Global Mosaic",
    "provider": "usgs",
@@ -1571,7 +1633,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/callisto_simp_cyl.map&",
    "layer": "GALILEO_VOYAGER",
    "crs": "geographic",
-   "description": "This global map of Callisto utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution, and availability of moderate viewing and sun angles for topography. The average input resolution was 1.0 kilometers/pixel. The resolution ranged from 60 km/pixel for gap fill up to 400 meters/pixel. The map projecti",
+   "description": "This global map of Callisto utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution, and availability of moderate viewing and sun angles for topography. The average input resolution was 1.0 kilometers/pixel. The resolution ranged from 60 km/pixel for gap fill up to 400 meters/pixel. The map…",
    "resolution": 400.0,
    "bounds": [
     -180,
@@ -1581,7 +1643,7 @@
    ]
   },
   {
-   "id": "usgs_callisto_spole_GALILEO_VOYAGER",
+   "id": "usgs:callisto_spole_GALILEO_VOYAGER",
    "body": "callisto",
    "name": "Callisto South Pole Mosaic",
    "provider": "usgs",
@@ -1590,7 +1652,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/callisto_spole.map&",
    "layer": "GALILEO_VOYAGER",
    "crs": "south",
-   "description": "This south polar map of Callisto utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution, and availability of moderate viewing and sun angles for topography. The average input resolution was 1.0 kilometers/pixel. The resolution ranged from 60 km/pixel for gap fill up to 400 meters/pixel. The map pro",
+   "description": "This south polar map of Callisto utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution, and availability of moderate viewing and sun angles for topography. The average input resolution was 1.0 kilometers/pixel. The resolution ranged from 60 km/pixel for gap fill up to 400 meters/pixel. The map…",
    "resolution": 400.0,
    "bounds": [
     -1753430.0,
@@ -1600,7 +1662,7 @@
    ]
   },
   {
-   "id": "usgs_names_europa_poly",
+   "id": "usgs:names_europa_poly",
    "body": "europa",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1611,7 +1673,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_europa_point",
+   "id": "usgs:names_europa_point",
    "body": "europa",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1622,7 +1684,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_europa_simp_cyl_GALILEO_VOYAGER",
+   "id": "usgs:europa_simp_cyl_GALILEO_VOYAGER",
    "body": "europa",
    "name": "Europa Global Mosaic",
    "provider": "usgs",
@@ -1631,7 +1693,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/europa_simp_cyl.map&",
    "layer": "GALILEO_VOYAGER",
    "crs": "geographic",
-   "description": "This global map base of Europa utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed here at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution (from 20 km/pixel for gap fill to as high as 200 meters/pixel), and availability of moderate viewing and sun angles for topography. The map projections are based on a sphere having a radius of 1,562.09 kilome",
+   "description": "This global map base of Europa utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed here at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution (from 20 km/pixel for gap fill to as high as 200 meters/pixel), and availability of moderate viewing and sun angles for topography. The map projections are based on a sphere having a radius of 1,562.09…",
    "resolution": 200.0,
    "bounds": [
     -180,
@@ -1641,7 +1703,7 @@
    ]
   },
   {
-   "id": "usgs_names_ganymede_poly",
+   "id": "usgs:names_ganymede_poly",
    "body": "ganymede",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1652,7 +1714,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_ganymede_point",
+   "id": "usgs:names_ganymede_point",
    "body": "ganymede",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1663,7 +1725,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_ganymede_simp_cyl_GALILEO_VOYAGER",
+   "id": "usgs:ganymede_simp_cyl_GALILEO_VOYAGER",
    "body": "ganymede",
    "name": "Ganymede Global Mosaic",
    "provider": "usgs",
@@ -1672,7 +1734,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/ganymede_simp_cyl.map&",
    "layer": "GALILEO_VOYAGER",
    "crs": "geographic",
-   "description": "This global map base of Ganymede utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution (from 20 km/pixel for gap fill to approximately 400 meters/pixel), and availability of moderate viewing and sun angles for topography. The map projections are based on a sphere having a radius of 2632.345 kilome",
+   "description": "This global map base of Ganymede utilizes the best image quality and moderate resolution coverage supplied by Galileo SSI (Solid State Imaging instrument) and Voyager 1 and 2. The image processing was performed at USGS using the Integrated Software for Imagers and Spectrometers (ISIS) system. The image data was selected on the basis of overall image quality, reasonable input resolution (from 20 km/pixel for gap fill to approximately 400 meters/pixel), and availability of moderate viewing and sun angles for topography. The map projections are based on a sphere having a radius of 2632.345…",
    "resolution": 400.0,
    "bounds": [
     -180,
@@ -1682,7 +1744,7 @@
    ]
   },
   {
-   "id": "usgs_names_io_poly",
+   "id": "usgs:names_io_poly",
    "body": "io",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1693,7 +1755,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_io_point",
+   "id": "usgs:names_io_point",
    "body": "io",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1704,7 +1766,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_io_npole_SSI_VGR_bw_north",
+   "id": "usgs:io_npole_SSI_VGR_bw_north",
    "body": "io",
    "name": "Io Merged Grayscale North Pole Mosaic",
    "provider": "usgs",
@@ -1723,7 +1785,7 @@
    ]
   },
   {
-   "id": "usgs_io_npole_SSI_VGR_color_north",
+   "id": "usgs:io_npole_SSI_VGR_color_north",
    "body": "io",
    "name": "Io Merged Color North Pole Mosaic",
    "provider": "usgs",
@@ -1742,7 +1804,7 @@
    ]
   },
   {
-   "id": "usgs_io_simp_cyl_SSI_color",
+   "id": "usgs:io_simp_cyl_SSI_color",
    "body": "io",
    "name": "Io SSI Color Mosaic",
    "provider": "usgs",
@@ -1761,7 +1823,7 @@
    ]
   },
   {
-   "id": "usgs_io_simp_cyl_SSI_bw",
+   "id": "usgs:io_simp_cyl_SSI_bw",
    "body": "io",
    "name": "Io SSI Grayscale Mosaic",
    "provider": "usgs",
@@ -1780,7 +1842,7 @@
    ]
   },
   {
-   "id": "usgs_io_simp_cyl_SSI_VGR_bw",
+   "id": "usgs:io_simp_cyl_SSI_VGR_bw",
    "body": "io",
    "name": "Io Merged Grayscale Global Mosaic",
    "provider": "usgs",
@@ -1799,7 +1861,7 @@
    ]
   },
   {
-   "id": "usgs_io_simp_cyl_SSI_VGR_color",
+   "id": "usgs:io_simp_cyl_SSI_VGR_color",
    "body": "io",
    "name": "Io Merged Color Global Mosaic",
    "provider": "usgs",
@@ -1818,7 +1880,7 @@
    ]
   },
   {
-   "id": "usgs_io_spole_SSI_VGR_bw_south",
+   "id": "usgs:io_spole_SSI_VGR_bw_south",
    "body": "io",
    "name": "Io Merged Grayscale South Pole Mosaic",
    "provider": "usgs",
@@ -1837,7 +1899,7 @@
    ]
   },
   {
-   "id": "usgs_io_spole_SSI_VGR_color_south",
+   "id": "usgs:io_spole_SSI_VGR_color_south",
    "body": "io",
    "name": "Io Merged Color South Pole Mosaic",
    "provider": "usgs",
@@ -1856,7 +1918,7 @@
    ]
   },
   {
-   "id": "usgs_jupiter_simp_cyl_CASSINI",
+   "id": "usgs:jupiter_simp_cyl_CASSINI",
    "body": "jupiter",
    "name": "Jupiter Global Mosaic",
    "provider": "usgs",
@@ -1865,7 +1927,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/jupiter_simp_cyl.map&",
    "layer": "CASSINI",
    "crs": "geographic",
-   "description": "This color map (PDS Photojournel number: PIA07782) of Jupiter was constructed from images taken by the narrow-angle camera onboard NASA's Cassini spacecraft on Dec. 11 and 12, 2000, as the spacecraft neared Jupiter during its flyby of the giant planet. Cassini was on its way to Saturn. It is the most detailed global color maps of Jupiter ever produced. The smallest visible features are about 120 kilometers (75 miles) across. The map is composed of 36 images: a pair of images covering Jupiter's northern and southern hemispheres was acquired in two colors every hour for nine hours as Jupiter rot",
+   "description": "This color map (PDS Photojournel number: PIA07782) of Jupiter was constructed from images taken by the narrow-angle camera onboard NASA's Cassini spacecraft on Dec. 11 and 12, 2000, as the spacecraft neared Jupiter during its flyby of the giant planet. Cassini was on its way to Saturn. It is the most detailed global color maps of Jupiter ever produced. The smallest visible features are about 120 kilometers (75 miles) across. The map is composed of 36 images: a pair of images covering Jupiter's northern and southern hemispheres was acquired in two colors every hour for nine hours as Jupiter…",
    "resolution": 38992.92833333333,
    "bounds": [
     -180,
@@ -1875,7 +1937,7 @@
    ]
   },
   {
-   "id": "usgs_names_thebe_point",
+   "id": "usgs:names_thebe_point",
    "body": "thebe",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1886,7 +1948,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_deimos_point",
+   "id": "usgs:names_deimos_point",
    "body": "deimos",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1897,7 +1959,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_deimos_simp_cyl_VIKING",
+   "id": "usgs:deimos_simp_cyl_VIKING",
    "body": "deimos",
    "name": "Deimos Global Mosaic",
    "provider": "usgs",
@@ -1916,7 +1978,7 @@
    ]
   },
   {
-   "id": "usgs_names_mars_poly",
+   "id": "usgs:names_mars_poly",
    "body": "mars",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -1927,7 +1989,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_mars_point",
+   "id": "usgs:names_mars_point",
    "body": "mars",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -1938,7 +2000,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_mars_npole_MOLA_color_north",
+   "id": "usgs:mars_npole_MOLA_color_north",
    "radius": 3376200,
    "body": "mars",
    "name": "MOLA North Pole Color Shaded Relief",
@@ -1958,7 +2020,7 @@
    ]
   },
   {
-   "id": "usgs_mars_npole_MOLA_bw_north",
+   "id": "usgs:mars_npole_MOLA_bw_north",
    "radius": 3376200,
    "body": "mars",
    "name": "MOLA North Pole Shaded Relief",
@@ -1978,7 +2040,7 @@
    ]
   },
   {
-   "id": "usgs_mars_npole_MDIM21_north",
+   "id": "usgs:mars_npole_MDIM21_north",
    "radius": 3376200,
    "body": "mars",
    "name": "MDIM 2.1 North Pole Mosaic",
@@ -1998,7 +2060,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_MOLA_THEMIS_blend",
+   "id": "usgs:mars_simp_cyl_MOLA_THEMIS_blend",
    "body": "mars",
    "name": "MOLA Topography and THEMIS IR Day Blend",
    "provider": "usgs",
@@ -2007,7 +2069,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map&",
    "layer": "MOLA_THEMIS_blend",
    "crs": "geographic",
-   "description": "MOLA Colorized DEM blended with the THEMIS IR Day 100m Global Mosaic v12. NASA's Goddard Space Flight Center used their Mars Orbiter Laser Altimeter topographic data (~640 million elevation measurements) to create a near-global digital elevation model (DEM). This DEM was used to create a colorized shaded relief at 128ppd (463m/p). Because the 128ppd version did not cover the poles, the global 64ppd DEM was used for those regions (above 88 latitude and below -88 latitude). Purple is low and white is high. Total global elevation range is approximately -8,200 meters minimum and 21,229 meters maxi",
+   "description": "MOLA Colorized DEM blended with the THEMIS IR Day 100m Global Mosaic v12. NASA's Goddard Space Flight Center used their Mars Orbiter Laser Altimeter topographic data (~640 million elevation measurements) to create a near-global digital elevation model (DEM). This DEM was used to create a colorized shaded relief at 128ppd (463m/p). Because the 128ppd version did not cover the poles, the global 64ppd DEM was used for those regions (above 88 latitude and below -88 latitude). Purple is low and white is high. Total global elevation range is approximately -8,200 meters minimum and 21,229 meters…",
    "resolution": 100.0,
    "bounds": [
     -180,
@@ -2017,7 +2079,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_THEMIS",
+   "id": "usgs:mars_simp_cyl_THEMIS",
    "body": "mars",
    "name": "THEMIS IR Day 100m Global Mosaic v12",
    "provider": "usgs",
@@ -2036,7 +2098,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_THEMIS_controlled",
+   "id": "usgs:mars_simp_cyl_THEMIS_controlled",
    "body": "mars",
    "name": "THEMIS IR Day 100m Controlled Partial Mosaic",
    "provider": "usgs",
@@ -2055,7 +2117,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_THEMIS_night",
+   "id": "usgs:mars_simp_cyl_THEMIS_night",
    "body": "mars",
    "name": "THEMIS IR Night 100m Controlled Partial Mosaic",
    "provider": "usgs",
@@ -2074,7 +2136,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_MDIM21",
+   "id": "usgs:mars_simp_cyl_MDIM21",
    "body": "mars",
    "name": "MDIM 2.1 Global Mosaic",
    "provider": "usgs",
@@ -2093,7 +2155,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_MDIM21_color",
+   "id": "usgs:mars_simp_cyl_MDIM21_color",
    "body": "mars",
    "name": "MDIM 2.1 Colorized Global Mosaic",
    "provider": "usgs",
@@ -2112,7 +2174,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_MOLA_color",
+   "id": "usgs:mars_simp_cyl_MOLA_color",
    "body": "mars",
    "name": "MOLA Colorized Shaded Relief",
    "provider": "usgs",
@@ -2131,7 +2193,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_MOLA_bw",
+   "id": "usgs:mars_simp_cyl_MOLA_bw",
    "body": "mars",
    "name": "MOLA Shaded Relief",
    "provider": "usgs",
@@ -2150,7 +2212,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_HRSC_MOLA_Blend_Hillshade",
+   "id": "usgs:mars_simp_cyl_HRSC_MOLA_Blend_Hillshade",
    "body": "mars",
    "name": "HRSC and MOLA Blended Shaded Relief",
    "provider": "usgs",
@@ -2169,7 +2231,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_Mars5M_Quads",
+   "id": "usgs:mars_simp_cyl_Mars5M_Quads",
    "body": "mars",
    "name": "Mars 5M Quad Charts",
    "provider": "usgs",
@@ -2188,7 +2250,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_Mars2M_Quads",
+   "id": "usgs:mars_simp_cyl_Mars2M_Quads",
    "body": "mars",
    "name": "Mars 2M Quad Charts",
    "provider": "usgs",
@@ -2207,7 +2269,7 @@
    ]
   },
   {
-   "id": "usgs_mars_simp_cyl_Mars500K_Quads",
+   "id": "usgs:mars_simp_cyl_Mars500K_Quads",
    "body": "mars",
    "name": "Mars 500K Quad Charts",
    "provider": "usgs",
@@ -2226,7 +2288,7 @@
    ]
   },
   {
-   "id": "usgs_mars_spole_MOLA_color_south",
+   "id": "usgs:mars_spole_MOLA_color_south",
    "radius": 3376200,
    "body": "mars",
    "name": "MOLA South Pole Color Shaded Relief",
@@ -2246,7 +2308,7 @@
    ]
   },
   {
-   "id": "usgs_mars_spole_MOLA_bw_south",
+   "id": "usgs:mars_spole_MOLA_bw_south",
    "radius": 3376200,
    "body": "mars",
    "name": "MOLA South Pole Shaded Relief",
@@ -2266,7 +2328,7 @@
    ]
   },
   {
-   "id": "usgs_mars_spole_MDIM21_south",
+   "id": "usgs:mars_spole_MDIM21_south",
    "radius": 3376200,
    "body": "mars",
    "name": "MDIM 2.1 South Pole Mosaic",
@@ -2286,7 +2348,7 @@
    ]
   },
   {
-   "id": "usgs_names_phobos_poly",
+   "id": "usgs:names_phobos_poly",
    "body": "phobos",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2297,7 +2359,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_phobos_point",
+   "id": "usgs:names_phobos_point",
    "body": "phobos",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2308,7 +2370,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_phobos_simp_cyl_VIKING",
+   "id": "usgs:phobos_simp_cyl_VIKING",
    "body": "phobos",
    "name": "Phobos Global Shaded Relief",
    "provider": "usgs",
@@ -2327,7 +2389,7 @@
    ]
   },
   {
-   "id": "usgs_names_mercury_poly",
+   "id": "usgs:names_mercury_poly",
    "body": "mercury",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2338,7 +2400,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_mercury_point",
+   "id": "usgs:names_mercury_point",
    "body": "mercury",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2349,7 +2411,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_mercury_npole_MESSENGER_north_May2013",
+   "id": "usgs:mercury_npole_MESSENGER_north_May2013",
    "body": "mercury",
    "name": "Messenger North Pole Mosaic May 2013",
    "provider": "usgs",
@@ -2358,7 +2420,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_npole.map&",
    "layer": "MESSENGER_north_May2013",
    "crs": "north",
-   "description": "This mosaic was created using MESSENGER orbital images that were released by the Messenger Team in May 2013. The combined basemap is a combination of the following mosaics (1) The 2013-05-10 version of the monochrome global mosaic, made from ACT tiles. (2) An average north polar mosaic from 90N to 82.5N, composed of images from many campaigns, made by C. Ernst. (3) An average south polar mosaic from 90S to 85S, composed of images from the south polar monitoring campaign from the primary mission, made by N. Chabot. To fill in minor nulls, the 2013-05-10 version of the highi global mosaic was un",
+   "description": "This mosaic was created using MESSENGER orbital images that were released by the Messenger Team in May 2013. The combined basemap is a combination of the following mosaics (1) The 2013-05-10 version of the monochrome global mosaic, made from ACT tiles. (2) An average north polar mosaic from 90N to 82.5N, composed of images from many campaigns, made by C. Ernst. (3) An average south polar mosaic from 90S to 85S, composed of images from the south polar monitoring campaign from the primary mission, made by N. Chabot. To fill in minor nulls, the 2013-05-10 version of the highi global mosaic was…",
    "resolution": 166,
    "bounds": [
     -1082000.0,
@@ -2368,7 +2430,7 @@
    ]
   },
   {
-   "id": "usgs_mercury_npole_MARINER_north",
+   "id": "usgs:mercury_npole_MARINER_north",
    "body": "mercury",
    "name": "Mariner North Pole Mosaic",
    "provider": "usgs",
@@ -2387,7 +2449,7 @@
    ]
   },
   {
-   "id": "usgs_mercury_simp_cyl_MESSENGER",
+   "id": "usgs:mercury_simp_cyl_MESSENGER",
    "body": "mercury",
    "name": "Messenger Global Mosaic May2016",
    "provider": "usgs",
@@ -2396,7 +2458,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map&",
    "layer": "MESSENGER",
    "crs": "geographic",
-   "description": "This mosaic is the PDS-released Map Projected Basemap RDR (BDR) data set consisting of stretch grayscale reflectance at a resolution of 256 pixels per degree (~166 m/p). This edition, version 1, was released at end of mission and it is compiled using NAC or WAC 750-nm images from any campaign that best fit the intended illumination geometry, i.e., low emission angle and incidence angle near 74 degrees. It is controlled and projected onto a global digital elevation model. It uses a Kasseleinin-Shkuratov photometric model, whose parameters are the same for any given wavelength band across all ME",
+   "description": "This mosaic is the PDS-released Map Projected Basemap RDR (BDR) data set consisting of stretch grayscale reflectance at a resolution of 256 pixels per degree (~166 m/p). This edition, version 1, was released at end of mission and it is compiled using NAC or WAC 750-nm images from any campaign that best fit the intended illumination geometry, i.e., low emission angle and incidence angle near 74 degrees. It is controlled and projected onto a global digital elevation model. It uses a Kasseleinin-Shkuratov photometric model, whose parameters are the same for any given wavelength band across all…",
    "resolution": 166.0,
    "bounds": [
     -180,
@@ -2406,7 +2468,7 @@
    ]
   },
   {
-   "id": "usgs_mercury_simp_cyl_MESSENGER_Color",
+   "id": "usgs:mercury_simp_cyl_MESSENGER_Color",
    "body": "mercury",
    "name": "Messenger MDIS Color Mosaic v3",
    "provider": "usgs",
@@ -2415,7 +2477,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map&",
    "layer": "MESSENGER_Color",
    "crs": "geographic",
-   "description": "This color mosaic is comprised of photometrically corrected I/F (radiance factor) for 3 narrow-band color filters of the Mercury Dual Imaging System (MDIS) Wide Angle Camera (WAC), placing the 1000-nm, 750-nm, and 430-nm filters in the red, green, and blue channels, respectively. The individual MDIS Wide Angle Camera (WAC) images were pointed to low emission angles on the surface, at times when the solar incidence angle was close to the lowest values possible at that latitude. The common areas of each set of 8 images (1 per filter) are mosaicked into 54 non-overlapping, 64 pixel/degree 8 band ",
+   "description": "This color mosaic is comprised of photometrically corrected I/F (radiance factor) for 3 narrow-band color filters of the Mercury Dual Imaging System (MDIS) Wide Angle Camera (WAC), placing the 1000-nm, 750-nm, and 430-nm filters in the red, green, and blue channels, respectively. The individual MDIS Wide Angle Camera (WAC) images were pointed to low emission angles on the surface, at times when the solar incidence angle was close to the lowest values possible at that latitude. The common areas of each set of 8 images (1 per filter) are mosaicked into 54 non-overlapping, 64 pixel/degree 8 band…",
    "resolution": 166,
    "bounds": [
     -180,
@@ -2425,7 +2487,7 @@
    ]
   },
   {
-   "id": "usgs_mercury_simp_cyl_MARINER",
+   "id": "usgs:mercury_simp_cyl_MARINER",
    "body": "mercury",
    "name": "Mariner Global Mosaic",
    "provider": "usgs",
@@ -2444,7 +2506,7 @@
    ]
   },
   {
-   "id": "usgs_mercury_spole_MESSENGER_south_May2013",
+   "id": "usgs:mercury_spole_MESSENGER_south_May2013",
    "body": "mercury",
    "name": "Messenger South Pole Mosaic May 2013",
    "provider": "usgs",
@@ -2453,7 +2515,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_spole.map&",
    "layer": "MESSENGER_south_May2013",
    "crs": "south",
-   "description": "This mosaic was created using MESSENGER orbital images that were released by the Messenger Team in May 2013. The combined basemap is a combination of the following mosaics (1) The 2013-05-10 version of the monochrome global mosaic, made from ACT tiles. (2) An average north polar mosaic from 90N to 82.5N, composed of images from many campaigns, made by C. Ernst. (3) An average south polar mosaic from 90S to 85S, composed of images from the south polar monitoring campaign from the primary mission, made by N. Chabot. To fill in minor nulls, the 2013-05-10 version of the highi global mosaic was un",
+   "description": "This mosaic was created using MESSENGER orbital images that were released by the Messenger Team in May 2013. The combined basemap is a combination of the following mosaics (1) The 2013-05-10 version of the monochrome global mosaic, made from ACT tiles. (2) An average north polar mosaic from 90N to 82.5N, composed of images from many campaigns, made by C. Ernst. (3) An average south polar mosaic from 90S to 85S, composed of images from the south polar monitoring campaign from the primary mission, made by N. Chabot. To fill in minor nulls, the 2013-05-10 version of the highi global mosaic was…",
    "resolution": 166,
    "bounds": [
     -1082000.0,
@@ -2463,7 +2525,7 @@
    ]
   },
   {
-   "id": "usgs_mercury_spole_MARINER_south",
+   "id": "usgs:mercury_spole_MARINER_south",
    "body": "mercury",
    "name": "Mariner South Pole Mosaic",
    "provider": "usgs",
@@ -2482,7 +2544,7 @@
    ]
   },
   {
-   "id": "usgs_neptune_simp_cyl_JHT_VOYAGER",
+   "id": "usgs:neptune_simp_cyl_JHT_VOYAGER",
    "body": "neptune",
    "name": "Neptune Simulated Global Mosaic",
    "provider": "usgs",
@@ -2501,7 +2563,7 @@
    ]
   },
   {
-   "id": "usgs_names_proteus_point",
+   "id": "usgs:names_proteus_point",
    "body": "proteus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2512,7 +2574,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_triton_point",
+   "id": "usgs:names_triton_point",
    "body": "triton",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2523,7 +2585,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_triton_simp_cyl_TRITON_VOYAGER2",
+   "id": "usgs:triton_simp_cyl_TRITON_VOYAGER2",
    "body": "triton",
    "name": "Triton Voyager2 Color Mosaic Global Mosaic",
    "provider": "usgs",
@@ -2532,7 +2594,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/neptune/triton_simp_cyl.map&",
    "layer": "TRITON_VOYAGER2",
    "crs": "geographic",
-   "description": "The Voyager 2 spacecraft flew by Triton, a moon of Neptune, in the summer of 1989. Dr. Paul Schenk, a scientist at the Lunar and Planetary Institute in Houston, used Voyager data to construct the best-ever global color map of Triton. This map has a resolution of 1,970 feet (600 meters) per pixel. The colors have been enhanced to bring out contrast but are a close approximation to Triton's natural colors. Voyager's eyes saw in colors slightly different from human eyes, and this map was produced using orange, green and blue filter images. The Voyager 2 mission was managed by NASA's Jet Propulsio",
+   "description": "The Voyager 2 spacecraft flew by Triton, a moon of Neptune, in the summer of 1989. Dr. Paul Schenk, a scientist at the Lunar and Planetary Institute in Houston, used Voyager data to construct the best-ever global color map of Triton. This map has a resolution of 1,970 feet (600 meters) per pixel. The colors have been enhanced to bring out contrast but are a close approximation to Triton's natural colors. Voyager's eyes saw in colors slightly different from human eyes, and this map was produced using orange, green and blue filter images. The Voyager 2 mission was managed by NASA's Jet…",
    "resolution": 600,
    "bounds": [
     -180,
@@ -2542,7 +2604,7 @@
    ]
   },
   {
-   "id": "usgs_charon_npole_CHARON_NH_LORRI_MVIC_north",
+   "id": "usgs:charon_npole_CHARON_NH_LORRI_MVIC_north",
    "radius": 593000,
    "body": "charon",
    "name": "Charon New Horizons LORRI MVIC Mosaic",
@@ -2562,7 +2624,7 @@
    ]
   },
   {
-   "id": "usgs_charon_simp_cyl_NEWHORIZONS_CHARON_MOSAIC",
+   "id": "usgs:charon_simp_cyl_NEWHORIZONS_CHARON_MOSAIC",
    "body": "charon",
    "name": "New Horizons Charon Mosaic",
    "provider": "usgs",
@@ -2581,7 +2643,7 @@
    ]
   },
   {
-   "id": "usgs_charon_simp_cyl_NEWHORIZONS_CHARON_ClrSHADE",
+   "id": "usgs:charon_simp_cyl_NEWHORIZONS_CHARON_ClrSHADE",
    "body": "charon",
    "name": "New Horizons Charon Colorized Shaded Relief",
    "provider": "usgs",
@@ -2590,7 +2652,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/charon_simp_cyl.map&",
    "layer": "NEWHORIZONS_CHARON_ClrSHADE",
    "crs": "geographic",
-   "description": "This colorized hillshade or topography data, at 300m/p, represents the hemisphere visible to New Horizons during the spacecraft's closest approach. The topography is derived from digital stereo-image mapping tools that measure the parallax 'or the difference in the apparent relative positions' of features on the surface obtained at different viewing angles during the encounter. Scientists use these parallax displacements of high and low terrain to estimate landform heights. The original DEM used to create the hillshade was released in July of 2017 and is credit to: NASA, Johns Hopkins Universi",
+   "description": "This colorized hillshade or topography data, at 300m/p, represents the hemisphere visible to New Horizons during the spacecraft's closest approach. The topography is derived from digital stereo-image mapping tools that measure the parallax 'or the difference in the apparent relative positions' of features on the surface obtained at different viewing angles during the encounter. Scientists use these parallax displacements of high and low terrain to estimate landform heights. The original DEM used to create the hillshade was released in July of 2017 and is credit to: NASA, Johns Hopkins…",
    "resolution": 300.0,
    "bounds": [
     -180,
@@ -2600,7 +2662,7 @@
    ]
   },
   {
-   "id": "usgs_pluto_npole_PLUTO_NH_LORRI_MVIC_north",
+   "id": "usgs:pluto_npole_PLUTO_NH_LORRI_MVIC_north",
    "body": "pluto",
    "name": "Pluto New Horizons LORRI MVIC Mosaic",
    "provider": "usgs",
@@ -2619,7 +2681,7 @@
    ]
   },
   {
-   "id": "usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC",
+   "id": "usgs:pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC",
    "body": "pluto",
    "name": "New Horizons Pluto Mosaic",
    "provider": "usgs",
@@ -2638,7 +2700,7 @@
    ]
   },
   {
-   "id": "usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_ClrSHADE",
+   "id": "usgs:pluto_simp_cyl_NEWHORIZONS_PLUTO_ClrSHADE",
    "body": "pluto",
    "name": "New Horizons Pluto Colorized Shaded Relief",
    "provider": "usgs",
@@ -2647,7 +2709,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/pluto_simp_cyl.map&",
    "layer": "NEWHORIZONS_PLUTO_ClrSHADE",
    "crs": "geographic",
-   "description": "This colorized hillshade or topography data, at 300m/p, represents the hemisphere visible to New Horizons during the spacecraft's closest approach. The topography is derived from digital stereo-image mapping tools that measure the parallax 'or the difference in the apparent relative positions' of features on the surface obtained at different viewing angles during the encounter. Scientists use these parallax displacements of high and low terrain to estimate landform heights. The original DEM used to create the hillshade was released in July of 2017 and is credit to: NASA, Johns Hopkins Universi",
+   "description": "This colorized hillshade or topography data, at 300m/p, represents the hemisphere visible to New Horizons during the spacecraft's closest approach. The topography is derived from digital stereo-image mapping tools that measure the parallax 'or the difference in the apparent relative positions' of features on the surface obtained at different viewing angles during the encounter. Scientists use these parallax displacements of high and low terrain to estimate landform heights. The original DEM used to create the hillshade was released in July of 2017 and is credit to: NASA, Johns Hopkins…",
    "resolution": 300.0,
    "bounds": [
     -180,
@@ -2657,7 +2719,7 @@
    ]
   },
   {
-   "id": "usgs_names_dione_poly",
+   "id": "usgs:names_dione_poly",
    "body": "dione",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2668,7 +2730,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_dione_point",
+   "id": "usgs:names_dione_point",
    "body": "dione",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2679,7 +2741,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_dione_simp_cyl_CASSINI_VOYAGER",
+   "id": "usgs:dione_simp_cyl_CASSINI_VOYAGER",
    "body": "dione",
    "name": "Cassini and Voyager Global Mosaic",
    "provider": "usgs",
@@ -2688,7 +2750,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/dione_simp_cyl.map&",
    "layer": "CASSINI_VOYAGER",
    "crs": "geographic",
-   "description": "This global digital map was created using data taken during Cassini and Voyager spacecraft flybys of Dione. Images from NASA's Voyager mission fill the gaps in Cassini's coverage. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging operation",
+   "description": "This global digital map was created using data taken during Cassini and Voyager spacecraft flybys of Dione. Images from NASA's Voyager mission fill the gaps in Cassini's coverage. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging…",
    "resolution": 154,
    "bounds": [
     -180,
@@ -2698,7 +2760,7 @@
    ]
   },
   {
-   "id": "usgs_names_enceladus_poly",
+   "id": "usgs:names_enceladus_poly",
    "body": "enceladus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2709,7 +2771,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_enceladus_point",
+   "id": "usgs:names_enceladus_point",
    "body": "enceladus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2720,7 +2782,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_enceladus_npole_CASSINI_ENCELADUS_north",
+   "id": "usgs:enceladus_npole_CASSINI_ENCELADUS_north",
    "body": "enceladus",
    "name": "Cassini North Pole Mosaic",
    "provider": "usgs",
@@ -2739,7 +2801,7 @@
    ]
   },
   {
-   "id": "usgs_enceladus_simp_cyl_CASSINI_100m",
+   "id": "usgs:enceladus_simp_cyl_CASSINI_100m",
    "body": "enceladus",
    "name": "Enceladus 100m Global Mosaic",
    "provider": "usgs",
@@ -2748,7 +2810,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/enceladus_simp_cyl.map&",
    "layer": "CASSINI_100m",
    "crs": "geographic",
-   "description": "This mosaic incorporates images aquired during Cassini flybys of Enceladus by Paul Schenk in 2024 at 100m per pixel. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging operations center and team lead (Dr. C. Porco) are based at the Space Sc",
+   "description": "This mosaic incorporates images aquired during Cassini flybys of Enceladus by Paul Schenk in 2024 at 100m per pixel. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging operations center and team lead (Dr. C. Porco) are based at the Space…",
    "resolution": 100.0,
    "bounds": [
     -180,
@@ -2758,7 +2820,7 @@
    ]
   },
   {
-   "id": "usgs_enceladus_simp_cyl_CASSINI",
+   "id": "usgs:enceladus_simp_cyl_CASSINI",
    "body": "enceladus",
    "name": "Enceladus Global Mosaic",
    "provider": "usgs",
@@ -2767,7 +2829,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/enceladus_simp_cyl.map&",
    "layer": "CASSINI",
    "crs": "geographic",
-   "description": "This mosaic incorporates images aquired during Cassini flybys of Enceladus and includes October and November 2009 imagery. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging operations center and team lead (Dr. C. Porco) are based at the Sp",
+   "description": "This mosaic incorporates images aquired during Cassini flybys of Enceladus and includes October and November 2009 imagery. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging operations center and team lead (Dr. C. Porco) are based at the…",
    "resolution": 100,
    "bounds": [
     -180,
@@ -2777,7 +2839,7 @@
    ]
   },
   {
-   "id": "usgs_enceladus_spole_CASSINI_ENCELADUS_south",
+   "id": "usgs:enceladus_spole_CASSINI_ENCELADUS_south",
    "body": "enceladus",
    "name": "Cassini South Pole Mosaic",
    "provider": "usgs",
@@ -2796,7 +2858,7 @@
    ]
   },
   {
-   "id": "usgs_names_epimetheus_point",
+   "id": "usgs:names_epimetheus_point",
    "body": "epimetheus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2807,7 +2869,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_hyperion_poly",
+   "id": "usgs:names_hyperion_poly",
    "body": "hyperion",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2818,7 +2880,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_hyperion_point",
+   "id": "usgs:names_hyperion_point",
    "body": "hyperion",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2829,7 +2891,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_hyperion_simp_cyl_VOYAGER2",
+   "id": "usgs:hyperion_simp_cyl_VOYAGER2",
    "body": "hyperion",
    "name": "Hyperion Global Mosaic",
    "provider": "usgs",
@@ -2848,7 +2910,7 @@
    ]
   },
   {
-   "id": "usgs_names_iapetus_poly",
+   "id": "usgs:names_iapetus_poly",
    "body": "iapetus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2859,7 +2921,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_iapetus_point",
+   "id": "usgs:names_iapetus_point",
    "body": "iapetus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2870,7 +2932,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_iapetus_simp_cyl_CASSINI_VOYAGER",
+   "id": "usgs:iapetus_simp_cyl_CASSINI_VOYAGER",
    "body": "iapetus",
    "name": "Iapetus Global Mosaic",
    "provider": "usgs",
@@ -2879,7 +2941,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/iapetus_simp_cyl.map&",
    "layer": "CASSINI_VOYAGER",
    "crs": "geographic",
-   "description": "This global digital map was created using data taken during Cassini and Voyager spacecraft flybys of Iapetus. Images from NASA's Voyager mission fill the gaps in Cassini's coverage. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging operati",
+   "description": "This global digital map was created using data taken during Cassini and Voyager spacecraft flybys of Iapetus. Images from NASA's Voyager mission fill the gaps in Cassini's coverage. The Cassini Equinox Mission is a joint United States and European endeavor. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter was designed, developed and assembled at JPL. The imaging team consists of scientists from the US, England, France, and Germany. The imaging…",
    "resolution": 400,
    "bounds": [
     -180,
@@ -2889,7 +2951,7 @@
    ]
   },
   {
-   "id": "usgs_names_janus_point",
+   "id": "usgs:names_janus_point",
    "body": "janus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2900,7 +2962,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_mimas_poly",
+   "id": "usgs:names_mimas_poly",
    "body": "mimas",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -2911,7 +2973,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_mimas_point",
+   "id": "usgs:names_mimas_point",
    "body": "mimas",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -2922,7 +2984,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_mimas_npole_CASSINI_MIMAS_north",
+   "id": "usgs:mimas_npole_CASSINI_MIMAS_north",
    "body": "mimas",
    "name": "Cassini North Pole Mosaic",
    "provider": "usgs",
@@ -2941,7 +3003,7 @@
    ]
   },
   {
-   "id": "usgs_mimas_simp_cyl_CASSINI_MIMAS_MOSAIC",
+   "id": "usgs:mimas_simp_cyl_CASSINI_MIMAS_MOSAIC",
    "body": "mimas",
    "name": "Cassini Global Mosaic",
    "provider": "usgs",
@@ -2960,7 +3022,7 @@
    ]
   },
   {
-   "id": "usgs_mimas_simp_cyl_CASSINI_VOYAGER",
+   "id": "usgs:mimas_simp_cyl_CASSINI_VOYAGER",
    "body": "mimas",
    "name": "Cassini Voyager Global Mosaic",
    "provider": "usgs",
@@ -2969,7 +3031,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/mimas_simp_cyl.map&",
    "layer": "CASSINI_VOYAGER",
    "crs": "geographic",
-   "description": "This global map of Saturn's moon Mimas was created using images taken during Cassini spacecraft flybys, with Voyager images filling in the gaps in Cassini's coverage. The map is an equidistant (simple cylindrical) projection and has a scale of 216 meters (710 feet) per pixel at the equator. The mean radius of Mimas used for projection of this map is 198.2 kilometers (123.2 miles). The resolution of the map is 16 pixels per degree. This mosaic map is an update to the version released in June 2008 (See PIA11118 from the PDS). Release date May 2010. Source: http://www.ciclops.org/view_media/31726",
+   "description": "This global map of Saturn's moon Mimas was created using images taken during Cassini spacecraft flybys, with Voyager images filling in the gaps in Cassini's coverage. The map is an equidistant (simple cylindrical) projection and has a scale of 216 meters (710 feet) per pixel at the equator. The mean radius of Mimas used for projection of this map is 198.2 kilometers (123.2 miles). The resolution of the map is 16 pixels per degree. This mosaic map is an update to the version released in June 2008 (See PIA11118 from the PDS). Release date May 2010. Source:…",
    "resolution": 216,
    "bounds": [
     -180,
@@ -2979,7 +3041,7 @@
    ]
   },
   {
-   "id": "usgs_mimas_spole_CASSINI_MIMAS_south",
+   "id": "usgs:mimas_spole_CASSINI_MIMAS_south",
    "body": "mimas",
    "name": "Cassini South Pole Mosaic",
    "provider": "usgs",
@@ -2998,7 +3060,7 @@
    ]
   },
   {
-   "id": "usgs_names_phoebe_point",
+   "id": "usgs:names_phoebe_point",
    "body": "phoebe",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3009,7 +3071,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_phoebe_simp_cyl_CASSINI",
+   "id": "usgs:phoebe_simp_cyl_CASSINI",
    "body": "phoebe",
    "name": "Phoebe Global Mosaic",
    "provider": "usgs",
@@ -3018,7 +3080,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/phoebe_simp_cyl.map&",
    "layer": "CASSINI",
    "crs": "geographic",
-   "description": "PDS PIA07775: Map of Phoebe released December 2005. This global digital map of Saturn's moon Phoebe was created using data taken during the Cassini spacecraft's close flyby of the small moon in June 2004. The map is an equidistant projection and has a scale of 233 meters (764 feet) per pixel. The mean radius of Phoebe used for projection of this map is 107 kilometers (66 miles). The resolution of the map is 8 pixels per degree. The Cassini-Huygens mission is a cooperative project of NASA, the European Space Agency and the Italian Space Agency. The Jet Propulsion Laboratory, a division of the C",
+   "description": "PDS PIA07775: Map of Phoebe released December 2005. This global digital map of Saturn's moon Phoebe was created using data taken during the Cassini spacecraft's close flyby of the small moon in June 2004. The map is an equidistant projection and has a scale of 233 meters (764 feet) per pixel. The mean radius of Phoebe used for projection of this map is 107 kilometers (66 miles). The resolution of the map is 8 pixels per degree. The Cassini-Huygens mission is a cooperative project of NASA, the European Space Agency and the Italian Space Agency. The Jet Propulsion Laboratory, a division of the…",
    "resolution": 230,
    "bounds": [
     -180,
@@ -3028,7 +3090,7 @@
    ]
   },
   {
-   "id": "usgs_names_rhea_poly",
+   "id": "usgs:names_rhea_poly",
    "body": "rhea",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3039,7 +3101,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_rhea_point",
+   "id": "usgs:names_rhea_point",
    "body": "rhea",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3050,7 +3112,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_rhea_simp_cyl_CASSINI_VOYAGER",
+   "id": "usgs:rhea_simp_cyl_CASSINI_VOYAGER",
    "body": "rhea",
    "name": "Rhea Global Mosaic",
    "provider": "usgs",
@@ -3059,7 +3121,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/rhea_simp_cyl.map&",
    "layer": "CASSINI_VOYAGER",
    "crs": "geographic",
-   "description": "PDS PIA12803: Map of Rhea - November 2009. This global digital map of Saturn's moon Rhea was created using data obtained by NASA's Cassini and Voyager spacecraft. The map is an equidistant projection and has a scale of 417 meters (1,400 feet) per pixel in the full size version. The mean radius of Rhea used for projection of this map is 764.1 kilometers (474.8 miles). The lastest data were used to improve coverage north of the equator between about 250 degrees west longitude and 300 degrees west longitude. Six Voyager images fill gaps in Cassini's coverage of the north pole. The Cassini-Huygens",
+   "description": "PDS PIA12803: Map of Rhea - November 2009. This global digital map of Saturn's moon Rhea was created using data obtained by NASA's Cassini and Voyager spacecraft. The map is an equidistant projection and has a scale of 417 meters (1,400 feet) per pixel in the full size version. The mean radius of Rhea used for projection of this map is 764.1 kilometers (474.8 miles). The lastest data were used to improve coverage north of the equator between about 250 degrees west longitude and 300 degrees west longitude. Six Voyager images fill gaps in Cassini's coverage of the north pole. The Cassini-…",
    "resolution": 417,
    "bounds": [
     -180,
@@ -3069,7 +3131,7 @@
    ]
   },
   {
-   "id": "usgs_saturn_simp_cyl_CASSINI",
+   "id": "usgs:saturn_simp_cyl_CASSINI",
    "body": "saturn",
    "name": "Saturn Global Mosaic",
    "provider": "usgs",
@@ -3078,7 +3140,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/saturn_simp_cyl.map&",
    "layer": "CASSINI",
    "crs": "geographic",
-   "description": "This map of Saturn was created from 56 images obtained by the Cassini spacecraft of Saturn's southern hemisphere in September 2004. At this time Cassini was observing Saturn almost continuously through several color filters over a period of several weeks to track atmospheric motions. Longitudinal coverage was complete so this data set was suitable as source data for a high resolution map. For the northern hemisphere I used the northern half of a map I created in 2002 from Voyager data - for the northern hemisphere of that map I utilized 31 Voyager 2 images. created by Bjorn Jonsson, URL: https",
+   "description": "This map of Saturn was created from 56 images obtained by the Cassini spacecraft of Saturn's southern hemisphere in September 2004. At this time Cassini was observing Saturn almost continuously through several color filters over a period of several weeks to track atmospheric motions. Longitudinal coverage was complete so this data set was suitable as source data for a high resolution map. For the northern hemisphere I used the northern half of a map I created in 2002 from Voyager data - for the northern hemisphere of that map I utilized 31 Voyager 2 images. created by Bjorn Jonsson, URL:…",
    "resolution": 32871.17166666666,
    "bounds": [
     -180,
@@ -3088,7 +3150,7 @@
    ]
   },
   {
-   "id": "usgs_names_tethys_poly",
+   "id": "usgs:names_tethys_poly",
    "body": "tethys",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3099,7 +3161,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_tethys_point",
+   "id": "usgs:names_tethys_point",
    "body": "tethys",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3110,7 +3172,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_tethys_simp_cyl_CASSINI",
+   "id": "usgs:tethys_simp_cyl_CASSINI",
    "body": "tethys",
    "name": "Tethys Global Mosaic",
    "provider": "usgs",
@@ -3119,7 +3181,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/tethys_simp_cyl.map&",
    "layer": "CASSINI",
    "crs": "geographic",
-   "description": "PDS PIA14931. This global map of Saturn's moon Tethys was created using images taken during Cassini spacecraft flybys. The Cassini-Huygens mission is a cooperative project of NASA, the European Space Agency and the Italian Space Agency. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate in Washington. The Cassini orbiter and its two onboard cameras were designed, developed and assembled at JPL. The imaging team is based at the Space Science Institute, Boulder, Colorado. Credit: NASA/JPL/Spa",
+   "description": "PDS PIA14931. This global map of Saturn's moon Tethys was created using images taken during Cassini spacecraft flybys. The Cassini-Huygens mission is a cooperative project of NASA, the European Space Agency and the Italian Space Agency. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate in Washington. The Cassini orbiter and its two onboard cameras were designed, developed and assembled at JPL. The imaging team is based at the Space Science Institute, Boulder, Colorado. Credit:…",
    "resolution": 250,
    "bounds": [
     -180,
@@ -3129,7 +3191,7 @@
    ]
   },
   {
-   "id": "usgs_names_titan_poly",
+   "id": "usgs:names_titan_poly",
    "body": "titan",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3140,7 +3202,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_titan_point",
+   "id": "usgs:names_titan_point",
    "body": "titan",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3151,7 +3213,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_titan_npole_CASSINI_TITAN_north",
+   "id": "usgs:titan_npole_CASSINI_TITAN_north",
    "body": "titan",
    "name": "Cassini North Pole Mosaic",
    "provider": "usgs",
@@ -3160,7 +3222,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_npole.map&",
    "layer": "CASSINI_TITAN_north",
    "crs": "north",
-   "description": "North Pole map of Titan's surface showing the coverage derived from Synthetic Aperture Radar (SAR) and High Altitude Synthetic Aperture Radar (HiSAR) images. This mosaic merges Cassini SAR/HiSAR swaths through flyby T104 into a single mosaic. This is a preliminary product. The Cassini Titan Radio Detection and Ranging (RADAR) Mapper plays a significant role in investigating the surface of Titan. This multi-mode radar instrument operates in the 13.8 GHz Ku-band (or 2.2 cm wavelength) and is designed to probe the optically inaccessible surface of Titan. The four different modes of the instrument",
+   "description": "North Pole map of Titan's surface showing the coverage derived from Synthetic Aperture Radar (SAR) and High Altitude Synthetic Aperture Radar (HiSAR) images. This mosaic merges Cassini SAR/HiSAR swaths through flyby T104 into a single mosaic. This is a preliminary product. The Cassini Titan Radio Detection and Ranging (RADAR) Mapper plays a significant role in investigating the surface of Titan. This multi-mode radar instrument operates in the 13.8 GHz Ku-band (or 2.2 cm wavelength) and is designed to probe the optically inaccessible surface of Titan. The four different modes of the…",
    "resolution": 351,
    "bounds": [
     -5149900.0,
@@ -3170,7 +3232,7 @@
    ]
   },
   {
-   "id": "usgs_titan_simp_cyl_CASSINI",
+   "id": "usgs:titan_simp_cyl_CASSINI",
    "body": "titan",
    "name": "Titan Global Mosaic",
    "provider": "usgs",
@@ -3179,7 +3241,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_simp_cyl.map&",
    "layer": "CASSINI",
    "crs": "geographic",
-   "description": "PIA19658: Map of Titan - October 2015 . This global digital map of Saturn's moon Titan was created using images taken by the Cassini spacecraft's imaging science subsystem (ISS). The map was produced in June 2015 using data collected through Cassini's flyby on April 7, 2014, known as T100. The images were taken using a filter centered at 938 nanometers, allowing researchers to examine variations in albedo (or inherent brightness) across the surface of Titan. Because of the scattering of light by Titan's dense atmosphere, no topographic shading is visible in these images. The map is an equidist",
+   "description": "PIA19658: Map of Titan - October 2015 . This global digital map of Saturn's moon Titan was created using images taken by the Cassini spacecraft's imaging science subsystem (ISS). The map was produced in June 2015 using data collected through Cassini's flyby on April 7, 2014, known as T100. The images were taken using a filter centered at 938 nanometers, allowing researchers to examine variations in albedo (or inherent brightness) across the surface of Titan. Because of the scattering of light by Titan's dense atmosphere, no topographic shading is visible in these images. The map is an…",
    "resolution": 351,
    "bounds": [
     -180,
@@ -3189,7 +3251,7 @@
    ]
   },
   {
-   "id": "usgs_titan_simp_cyl_Titan_ISS_Controlled_Mosaic",
+   "id": "usgs:titan_simp_cyl_Titan_ISS_Controlled_Mosaic",
    "body": "titan",
    "name": "Titan ISS Preliminary Controlled Mosaic",
    "provider": "usgs",
@@ -3198,7 +3260,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_simp_cyl.map&",
    "layer": "Titan_ISS_Controlled_Mosaic",
    "crs": "geographic",
-   "description": "Controlled Mosaic of Titan by the Astrogeology Science Center, USGS, Flagstaff, AZ. Preliminary version completed in Jan. 2013. This near-global (45 to -65 latitude, 360 degrees longitude) digital map of Saturn's moon Titan was created using 702 images (21 flybys) taken by the Cassini spacecraft's imaging science subsystem (ISS). The mean square positional error of 1.6 km (for 7848 points) was calculated during the full least squares bundle adjusment. The map is an equidistant projection and has a scale of 450 meters per pixel. Actual resolution varies greatly across the map, with the best cov",
+   "description": "Controlled Mosaic of Titan by the Astrogeology Science Center, USGS, Flagstaff, AZ. Preliminary version completed in Jan. 2013. This near-global (45 to -65 latitude, 360 degrees longitude) digital map of Saturn's moon Titan was created using 702 images (21 flybys) taken by the Cassini spacecraft's imaging science subsystem (ISS). The mean square positional error of 1.6 km (for 7848 points) was calculated during the full least squares bundle adjusment. The map is an equidistant projection and has a scale of 450 meters per pixel. Actual resolution varies greatly across the map, with the best…",
    "resolution": 450.0,
    "bounds": [
     -180,
@@ -3208,7 +3270,7 @@
    ]
   },
   {
-   "id": "usgs_titan_simp_cyl_Titan_HiSAR_Mosaic",
+   "id": "usgs:titan_simp_cyl_Titan_HiSAR_Mosaic",
    "body": "titan",
    "name": "Titan HiSAR Global Mosaic",
    "provider": "usgs",
@@ -3217,7 +3279,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_simp_cyl.map&",
    "layer": "Titan_HiSAR_Mosaic",
    "crs": "geographic",
-   "description": "Global map of Titan's surface showing the coverage derived from Synthetic Aperture Radar (SAR) and High Altitude Synthetic Aperture Radar (HiSAR) images. This mosaic merges Cassini SAR/HiSAR swaths through flyby T104 into a single mosaic. This is a preliminary product. The Cassini Titan Radio Detection and Ranging (RADAR) Mapper plays a significant role in investigating the surface of Titan. This multi-mode radar instrument operates in the 13.8 GHz Ku-band (or 2.2 cm wavelength) and is designed to probe the optically inaccessible surface of Titan. The four different modes of the instrument Syn",
+   "description": "Global map of Titan's surface showing the coverage derived from Synthetic Aperture Radar (SAR) and High Altitude Synthetic Aperture Radar (HiSAR) images. This mosaic merges Cassini SAR/HiSAR swaths through flyby T104 into a single mosaic. This is a preliminary product. The Cassini Titan Radio Detection and Ranging (RADAR) Mapper plays a significant role in investigating the surface of Titan. This multi-mode radar instrument operates in the 13.8 GHz Ku-band (or 2.2 cm wavelength) and is designed to probe the optically inaccessible surface of Titan. The four different modes of the instrument…",
    "resolution": 351,
    "bounds": [
     -180,
@@ -3227,7 +3289,7 @@
    ]
   },
   {
-   "id": "usgs_titan_spole_CASSINI_TITAN_south",
+   "id": "usgs:titan_spole_CASSINI_TITAN_south",
    "body": "titan",
    "name": "Cassini South Pole Mosaic",
    "provider": "usgs",
@@ -3236,7 +3298,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_spole.map&",
    "layer": "CASSINI_TITAN_south",
    "crs": "south",
-   "description": "South Pole map of Titan's surface showing the coverage derived from Synthetic Aperture Radar (SAR) and High Altitude Synthetic Aperture Radar (HiSAR) images. This mosaic merges Cassini SAR/HiSAR swaths through flyby T104 into a single mosaic. This is a preliminary product. The Cassini Titan Radio Detection and Ranging (RADAR) Mapper plays a significant role in investigating the surface of Titan. This multi-mode radar instrument operates in the 13.8 GHz Ku-band (or 2.2 cm wavelength) and is designed to probe the optically inaccessible surface of Titan. The four different modes of the instrument",
+   "description": "South Pole map of Titan's surface showing the coverage derived from Synthetic Aperture Radar (SAR) and High Altitude Synthetic Aperture Radar (HiSAR) images. This mosaic merges Cassini SAR/HiSAR swaths through flyby T104 into a single mosaic. This is a preliminary product. The Cassini Titan Radio Detection and Ranging (RADAR) Mapper plays a significant role in investigating the surface of Titan. This multi-mode radar instrument operates in the 13.8 GHz Ku-band (or 2.2 cm wavelength) and is designed to probe the optically inaccessible surface of Titan. The four different modes of the…",
    "resolution": 351,
    "bounds": [
     -5149900.0,
@@ -3246,7 +3308,7 @@
    ]
   },
   {
-   "id": "usgs_names_ariel_poly",
+   "id": "usgs:names_ariel_poly",
    "body": "ariel",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3257,7 +3319,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_ariel_point",
+   "id": "usgs:names_ariel_point",
    "body": "ariel",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3268,7 +3330,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_miranda_poly",
+   "id": "usgs:names_miranda_poly",
    "body": "miranda",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3279,7 +3341,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_miranda_point",
+   "id": "usgs:names_miranda_point",
    "body": "miranda",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3290,7 +3352,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_oberon_poly",
+   "id": "usgs:names_oberon_poly",
    "body": "oberon",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3301,7 +3363,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_oberon_point",
+   "id": "usgs:names_oberon_point",
    "body": "oberon",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3312,7 +3374,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_puck_point",
+   "id": "usgs:names_puck_point",
    "body": "puck",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3323,7 +3385,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_titania_poly",
+   "id": "usgs:names_titania_poly",
    "body": "titania",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3334,7 +3396,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_titania_point",
+   "id": "usgs:names_titania_point",
    "body": "titania",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3345,7 +3407,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_umbriel_poly",
+   "id": "usgs:names_umbriel_poly",
    "body": "umbriel",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (outlines)",
@@ -3356,7 +3418,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_names_umbriel_point",
+   "id": "usgs:names_umbriel_point",
    "body": "umbriel",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3367,7 +3429,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_uranus_simp_cyl_JHT_VOYAGER_HST",
+   "id": "usgs:uranus_simp_cyl_JHT_VOYAGER_HST",
    "body": "uranus",
    "name": "Uranus Simulated Global Mosaic",
    "provider": "usgs",
@@ -3376,7 +3438,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/uranus/uranus_simp_cyl.map&",
    "layer": "JHT_VOYAGER_HST",
    "crs": "geographic",
-   "description": "Simulated imaged of Uranus created by James Hastings-Trew (JHT) which emulates images taken by Voyager 2. JHT painted this map from scratch, based on images found around the internet. Generally, Uranus looks like a featureless grey-green ball in most of the photographs on the net, but he found some Hubble pictures which clearly showed some transient white streaks in the atmosphere. JHT also found a contrast enhanced image of the atmosphere which clearly showed a gradient of color from the pole to the equator. There is a brownish smog which is concentrated at the poles, which gets progressively",
+   "description": "Simulated imaged of Uranus created by James Hastings-Trew (JHT) which emulates images taken by Voyager 2. JHT painted this map from scratch, based on images found around the internet. Generally, Uranus looks like a featureless grey-green ball in most of the photographs on the net, but he found some Hubble pictures which clearly showed some transient white streaks in the atmosphere. JHT also found a contrast enhanced image of the atmosphere which clearly showed a gradient of color from the pole to the equator. There is a brownish smog which is concentrated at the poles, which gets…",
    "resolution": 13940.304583333334,
    "bounds": [
     -180,
@@ -3386,7 +3448,7 @@
    ]
   },
   {
-   "id": "usgs_names_venus_point",
+   "id": "usgs:names_venus_point",
    "body": "venus",
    "provider": "usgs_vector",
    "name": "IAU nomenclature (centre points)",
@@ -3397,7 +3459,7 @@
    "credit": "IAU/USGS Gazetteer of Planetary Nomenclature"
   },
   {
-   "id": "usgs_venus_simp_cyl_MAGELLAN",
+   "id": "usgs:venus_simp_cyl_MAGELLAN",
    "body": "venus",
    "name": "Venus Global Mosaic",
    "provider": "usgs",
@@ -3406,7 +3468,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map&",
    "layer": "MAGELLAN",
    "crs": "geographic",
-   "description": "The global left-looking SAR data set created by the USGS Astrogeology Research Program is referred to as the Magellan FMAP Left-Look. Because Venus is shrouded by a dense, opaque atmosphere, conventional optical cameras cannot be used to image its surface. Instead, Magellan's imaging radar uses bursts of microwave energy somewhat like a camera flash to illuminate the planet's surface. The radar pulses are not sent directly downward but rather at a slight angle to the side of the spacecraft--the radar is thus called 'side-looking radar.' In addition, special processing techniques are used on th",
+   "description": "The global left-looking SAR data set created by the USGS Astrogeology Research Program is referred to as the Magellan FMAP Left-Look. Because Venus is shrouded by a dense, opaque atmosphere, conventional optical cameras cannot be used to image its surface. Instead, Magellan's imaging radar uses bursts of microwave energy somewhat like a camera flash to illuminate the planet's surface. The radar pulses are not sent directly downward but rather at a slight angle to the side of the spacecraft--the radar is thus called 'side-looking radar.' In addition, special processing techniques are used on…",
    "resolution": 75,
    "bounds": [
     -180,
@@ -3416,7 +3478,7 @@
    ]
   },
   {
-   "id": "usgs_venus_simp_cyl_MAGELLAN_RightLook",
+   "id": "usgs:venus_simp_cyl_MAGELLAN_RightLook",
    "body": "venus",
    "name": "Venus Global Mosaic",
    "provider": "usgs",
@@ -3425,7 +3487,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map&",
    "layer": "MAGELLAN_RightLook",
    "crs": "geographic",
-   "description": "The global right-looking SAR data set created by the USGS Astrogeology Research Program is referred to as the Magellan FMAP Right-Look. Because Venus is shrouded by a dense, opaque atmosphere, conventional optical cameras cannot be used to image its surface. Instead, Magellan's imaging radar uses bursts of microwave energy somewhat like a camera flash to illuminate the planet's surface. The radar pulses are not sent directly downward but rather at a slight angle to the side of the spacecraft--the radar is thus called 'side-looking radar.' In addition, special processing techniques are used on ",
+   "description": "The global right-looking SAR data set created by the USGS Astrogeology Research Program is referred to as the Magellan FMAP Right-Look. Because Venus is shrouded by a dense, opaque atmosphere, conventional optical cameras cannot be used to image its surface. Instead, Magellan's imaging radar uses bursts of microwave energy somewhat like a camera flash to illuminate the planet's surface. The radar pulses are not sent directly downward but rather at a slight angle to the side of the spacecraft--the radar is thus called 'side-looking radar.' In addition, special processing techniques are used on…",
    "resolution": 75,
    "bounds": [
     -180,
@@ -3435,7 +3497,7 @@
    ]
   },
   {
-   "id": "usgs_venus_simp_cyl_MAGELLAN_color",
+   "id": "usgs:venus_simp_cyl_MAGELLAN_color",
    "body": "venus",
    "name": "Venus Colorized Global Mosaic",
    "provider": "usgs",
@@ -3444,7 +3506,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map&",
    "layer": "MAGELLAN_color",
    "crs": "geographic",
-   "description": "This is a global colorized Magellan C-3 MIDR SAR data set created by the USGS Astrogeology Research Program. Because Venus is shrouded by a dense, opaque atmosphere, conventional optical cameras cannot be used to image its surface. Instead, Magellan's imaging radar uses bursts of microwave energy somewhat like a camera flash to illuminate the planet's surface. In addition, special processing techniques are used on the radar data to result in higher resolution as if the radar had a larger antenna, or 'aperture'; the technique is thus often called 'synthetic aperture radar,' or SAR. The Magellan",
+   "description": "This is a global colorized Magellan C-3 MIDR SAR data set created by the USGS Astrogeology Research Program. Because Venus is shrouded by a dense, opaque atmosphere, conventional optical cameras cannot be used to image its surface. Instead, Magellan's imaging radar uses bursts of microwave energy somewhat like a camera flash to illuminate the planet's surface. In addition, special processing techniques are used on the radar data to result in higher resolution as if the radar had a larger antenna, or 'aperture'; the technique is thus often called 'synthetic aperture radar,' or SAR. The…",
    "resolution": 75,
    "bounds": [
     -180,
@@ -3454,7 +3516,7 @@
    ]
   },
   {
-   "id": "usgs_venus_simp_cyl_MAGELLAN_topography",
+   "id": "usgs:venus_simp_cyl_MAGELLAN_topography",
    "body": "venus",
    "name": "Venus Colorized Topographic Global Mosaic",
    "provider": "usgs",
@@ -3463,7 +3525,7 @@
    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map&",
    "layer": "MAGELLAN_topography",
    "crs": "geographic",
-   "description": "A mosaic of the Magellan images (most with illumination from the west) forms the image base. Gaps in the Magellan coverage were filled with images from the Earth-based Arecibo radar in a region centered roughly on 0 degree latitude and longitude, and with a neutral tone elsewhere (primarily near the south pole). The composite image was processed to improve contrast and to emphasize small features, and was color-coded to represent elevation. Gaps in the elevation data from the Magellan radar altimeter were filled with altimetry from the Venera spacecraft and the U.S. Pioneer Venus missions. The",
+   "description": "A mosaic of the Magellan images (most with illumination from the west) forms the image base. Gaps in the Magellan coverage were filled with images from the Earth-based Arecibo radar in a region centered roughly on 0 degree latitude and longitude, and with a neutral tone elsewhere (primarily near the south pole). The composite image was processed to improve contrast and to emphasize small features, and was color-coded to represent elevation. Gaps in the elevation data from the Magellan radar altimeter were filled with altimetry from the Venera spacecraft and the U.S. Pioneer Venus missions.…",
    "resolution": 75,
    "bounds": [
     -180,

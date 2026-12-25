@@ -4,8 +4,8 @@ The QGIS XYZ provider always assumes the Earth's Web Mercator, which makes
 distances wrong on other bodies. GDAL's WMS driver takes the tile grid and the
 CRS explicitly, and the definition is stored in the project file.
 """
+import html
 import math
-from xml.sax.saxutils import escape  # nosec B406 - only escapes text, parses nothing
 
 from osgeo import gdal
 from qgis.core import QgsDataProvider, QgsProject, QgsRasterLayer
@@ -21,12 +21,17 @@ MERCATOR_LIMIT = math.degrees(math.atan(math.sinh(math.pi)))
 _WORLD = (-180.0, 90.0, 180.0, -90.0)
 
 
+def _xml(text):
+    return html.escape(text, quote=False)
+
+
 def _document(service, window, wkt, block, extra=''):
     return ('<GDAL_WMS>{service}<DataWindow>{window}</DataWindow><Projection>{wkt}</Projection>'
             '<BandsCount>4</BandsCount><BlockSizeX>{block}</BlockSizeX><BlockSizeY>{block}</BlockSizeY>'
-            '<ZeroBlockHttpCodes>204,404</ZeroBlockHttpCodes><ZeroBlockOnServerException>true</ZeroBlockOnServerException>'
+            '<ZeroBlockHttpCodes>204,404</ZeroBlockHttpCodes>'
+            '<ZeroBlockOnServerException>true</ZeroBlockOnServerException>'
             '<Timeout>30</Timeout><MaxConnections>4</MaxConnections><UserAgent>{agent}</UserAgent>{extra}</GDAL_WMS>'
-            ).format(service=service, window=window, wkt=escape(wkt), block=block, agent=USER_AGENT, extra=extra)
+            ).format(service=service, window=window, wkt=_xml(wkt), block=block, agent=USER_AGENT, extra=extra)
 
 
 def _bounds(bounds):
@@ -47,7 +52,7 @@ def tiles_source(entry, body):
     window = _bounds(bounds) + (
         '<TileLevel>{}</TileLevel><TileCountX>{}</TileCountX><TileCountY>1</TileCountY><YOrigin>{}</YOrigin>'
     ).format(level, columns, 'bottom' if entry.get('tms') else 'top')
-    source = _document('<Service name="TMS"><ServerUrl>{}</ServerUrl></Service>'.format(escape(url)),
+    source = _document('<Service name="TMS"><ServerUrl>{}</ServerUrl></Service>'.format(_xml(url)),
                        window, wkt, size)
     if entry.get('lon_shift'):
         width, height = columns * size * 2 ** level, size * 2 ** level
@@ -71,14 +76,15 @@ def _swap_halves(source, wkt, width, height):
             '<SourceProperties RasterXSize="{w}" RasterYSize="{h}" DataType="Byte" BlockXSize="256" BlockYSize="256"/>'
             '<SrcRect xOff="{a}" yOff="0" xSize="{half}" ySize="{h}"/>'
             '<DstRect xOff="{b}" yOff="0" xSize="{half}" ySize="{h}"/></SimpleSource>'.format(
-                src=escape(source), band=band, w=width, h=height, half=half, a=a, b=b)
+                src=_xml(source), band=band, w=width, h=height, half=half, a=a, b=b)
             for a, b in ((half, 0), (0, half)))
         bands.append('<VRTRasterBand dataType="Byte" band="{}"><ColorInterp>{}</ColorInterp>{}</VRTRasterBand>'.format(
             band, colour, pieces))
     step = 360.0 / width
     return ('<VRTDataset rasterXSize="{w}" rasterYSize="{h}"><SRS dataAxisToSRSAxisMapping="2,1">{wkt}</SRS>'
             '<GeoTransform>-180,{step!r},0,90,0,{neg!r}</GeoTransform>{bands}{overviews}</VRTDataset>').format(
-                w=width, h=height, wkt=escape(wkt), step=step, neg=-step, bands=''.join(bands), overviews=_overviews(width))
+                w=width, h=height, wkt=_xml(wkt), step=step, neg=-step, bands=''.join(bands),
+                overviews=_overviews(width))
 
 
 def wms_source(entry, body):
@@ -99,7 +105,7 @@ def wms_source(entry, body):
     service = ('<Service name="WMS"><Version>1.1.1</Version><ServerUrl>{url}</ServerUrl><SRS>{srs}</SRS>'
                '<ImageFormat>image/png</ImageFormat><Transparent>TRUE</Transparent><Layers>{layer}</Layers>'
                '<Styles></Styles></Service>').format(
-                   url=escape(entry['url']), layer=escape(entry['layer']),
+                   url=_xml(entry['url']), layer=_xml(entry['layer']),
                    srs={'geographic': 'EPSG:4326', 'north': 'EPSG:32661', 'south': 'EPSG:32761'}[kind])
     window = _bounds(bounds) + '<SizeX>{}</SizeX><SizeY>{}</SizeY>'.format(width, height)
     overviews = max(0, int(math.ceil(math.log(max(width, height) / 512.0, 2)))) if max(width, height) > 512 else 0
@@ -132,11 +138,13 @@ def _without_poles(layer):
     if not body_crs.in_degrees(layer.crs()) or not layer.source().startswith(('<', '/vsicurl/')) or top <= bottom \
             or (top == box.yMaximum() and bottom == box.yMinimum()):
         return None
-    dataset = gdal.Open(layer.source())
-    if dataset is None:
-        return None
     window = [box.xMinimum(), top, box.xMaximum(), bottom]
-    part = gdal.Translate('', dataset, options=gdal.TranslateOptions(format='VRT', projWin=window))
+    try:
+        dataset = gdal.Open(layer.source())
+        part = gdal.Translate('', dataset, options=gdal.TranslateOptions(format='VRT', projWin=window)) \
+            if dataset else None
+    except RuntimeError:  # GDAL raises errors if any other plugin asked for it
+        part = None
     if not part:
         return None
     definition = part.GetMetadata('xml:VRT')[0]

@@ -38,6 +38,7 @@ class CrsTest(unittest.TestCase):
                     system = crs.body_crs(body, kind)
                     self.assertTrue(system.isValid())
                     self.assertTrue(crs.same_body(system, body))
+                    self.assertTrue(crs.same_body(system.toGeographicCrs(), body))
             self.assertLess(abs(crs.datum(body)[2] / body['radius'] - 1), 0.02, key)
 
     def test_transform_and_distance(self):
@@ -78,9 +79,9 @@ class RasterTest(unittest.TestCase):
     @LIVE
     def test_pixels(self):
         """One layer of each kind returns an image, not a blank block."""
-        for key in ('opm_mars_viking', 'opm_moon_basemap', 'trek_Mars_Viking_MDIM21_ClrMosaic_global_232m',
-                    'trek_LRO_WAC_Mosaic_Global_303ppd_v02', 'trek_Titan_ISS_P19658_Mosaic_Global_4km', 'murray_ctx',
-                    'usgs_mars_simp_cyl_MDIM21', 'usgs_mars_npole_MDIM21_north', 'usgs_pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC'):
+        for key in ('opm:mars_viking', 'opm:moon_basemap', 'trek:Mars_Viking_MDIM21_ClrMosaic_global_232m',
+                    'trek:LRO_WAC_Mosaic_Global_303ppd_v02', 'trek:Titan_ISS_P19658_Mosaic_Global_4km', 'murray:ctx',
+                    'usgs:mars_simp_cyl_MDIM21', 'usgs:mars_npole_MDIM21_north', 'usgs:pluto_simp_cyl_NEWHORIZONS_PLUTO_MOSAIC'):
             with self.subTest(key):
                 layer = raster.layer(ENTRIES[key], BODIES[ENTRIES[key]['body']])
                 block = layer.dataProvider().block(1, layer.extent(), 256, 256)
@@ -88,7 +89,6 @@ class RasterTest(unittest.TestCase):
                 self.assertGreater(len(values), 10)
 
 
-@LIVE
 class OutlineTest(unittest.TestCase):
     """Outlines that cross the 180 meridian."""
 
@@ -114,13 +114,14 @@ class OutlineTest(unittest.TestCase):
         self.assertTrue(vector.split_outline(whole).equals(whole))
 
 
+@LIVE
 class DownloadTest(unittest.TestCase):
     """Vector downloads and online search."""
 
     def test_vector(self):
         """One dataset of each service, stored with the system of the body."""
-        for key, bbox in (('opm_moon_apollo_sites', None), ('usgs_names_mars_point', None),
-                          ('usgs_names_bennu_poly', None), ('usgs_mars_craters', (0, -5, 5, 5))):
+        for key, bbox in (('opm:moon_apollo_sites', None), ('usgs:names_mars_point', None),
+                          ('usgs:names_bennu_poly', None), ('usgs:mars_craters', (0, -5, 5, 5))):
             with self.subTest(key):
                 entry = ENTRIES[key]
                 path = vector.download(entry, BODIES[entry['body']], bbox)

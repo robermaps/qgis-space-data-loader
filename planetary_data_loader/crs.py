@@ -14,12 +14,13 @@ _DATUM = re.compile(r'DATUM\["([^"]+)",\s*ELLIPSOID\["([^"]+)",\s*([0-9.]+)')
 # Works too for the WGS 84 ensemble, which has no DATUM
 _RADIUS = re.compile(r'ELLIPSOID\["[^"]+",\s*([0-9.]+)')
 
+# The units need their codes: without them QGIS cannot take the degrees out of a projected system
+_DEGREE = 'ANGLEUNIT["degree",0.0174532925199433,ID["EPSG",9122]]'
+_METRE = 'LENGTHUNIT["metre",1,ID["EPSG",9001]]'
 _BASE = ('{keyword}["{name} (2015) - Sphere / Ocentric",DATUM["{datum}",ELLIPSOID["{ellipsoid}",{radius},0,'
-         'LENGTHUNIT["metre",1]]],PRIMEM["Reference Meridian",0,ANGLEUNIT["degree",0.0174532925199433]]')
-_LATLON = (',CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],'
-           'AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]]]')
-_DEGREE = 'ANGLEUNIT["degree",0.0174532925199433]'
-_METRE = 'LENGTHUNIT["metre",1]'
+         + _METRE + ']],PRIMEM["Reference Meridian",0,' + _DEGREE + ']')
+_LATLON = (',CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],' + _DEGREE + '],'
+           'AXIS["geodetic longitude (Lon)",east,ORDER[2],' + _DEGREE + ']]')
 
 # kind: (title, method, latitude of origin, axes)
 _PROJECTIONS = {
@@ -37,11 +38,12 @@ _PROJECTIONS = {
 # Offset of the IAU_2015 codes on the sphere
 _CODES = {'geographic': 0, 'mercator': 90}
 
+# Names that QGIS shows for the systems of other bodies used in this session
+_SEEN = set()
+
 
 def _wkt2(crs):
-    variant = Qgis.CrsWktVariant.Preferred if hasattr(Qgis, 'CrsWktVariant') \
-        else QgsCoordinateReferenceSystem.WktVariant.WKT_PREFERRED
-    return crs.toWkt(variant)
+    return crs.toWkt(Qgis.CrsWktVariant.Preferred)
 
 
 def datum(body):
@@ -78,7 +80,7 @@ def body_wkt(body, kind='geographic', scale=1):
     return (
         'PROJCRS["{name} (2015) - Sphere / {title}",{base}],CONVERSION["{title}",{method},'
         'PARAMETER["Latitude of natural origin",{lat},{deg}],PARAMETER["Longitude of natural origin",0,{deg}],'
-        'PARAMETER["Scale factor at natural origin",{scale!r},SCALEUNIT["unity",1]],'
+        'PARAMETER["Scale factor at natural origin",{scale!r},SCALEUNIT["unity",1,ID["EPSG",9201]]],'
         'PARAMETER["False easting",0,{m}],PARAMETER["False northing",0,{m}]],CS[Cartesian,2],{axes}]'
     ).format(name=body['name'], title=title, base=_BASE.format(keyword='BASEGEOGCRS', **values), method=method,
              lat=latitude, scale=scale, deg=_DEGREE, m=_METRE, axes=axes.format(_METRE, _DEGREE))
@@ -140,8 +142,9 @@ def relate(crs=None):
     and QGIS 3.44 also compares every system with the reference of the Earth.
     """
     project = QgsProject.instance()
-    layers = [layer.crs() for layer in project.mapLayers().values() if layer.crs().isValid()]
-    layers += [system for system in (crs, project.crs()) if system is not None and system.isValid()]
+    found = [layer.crs() for layer in project.mapLayers().values()] + [project.crs()] + ([crs] if crs else [])
+    # Once each: this runs every time the project changes
+    layers = list({system.authid() or _wkt2(system): system for system in found if system.isValid()}.values())
     planets = [system for system in layers if _radius(system) and abs(_radius(system) - 6378137) > 100000]
     if not planets:
         return
@@ -154,6 +157,8 @@ def relate(crs=None):
         spheres = [QgsEllipsoidUtils.ellipsoidParameters(name).crs for name in names]
         systems += [sphere for sphere in spheres if sphere.isValid() and _radius(sphere)]
         planets += [sphere for sphere in spheres if sphere.isValid() and _radius(sphere)]
+        _SEEN.update(system.userFriendlyIdentifier(Qgis.CrsIdentifierType.ShortString) for system in planets
+                     if abs(_radius(system) - 6378137) > 100000)
     pairs = [(planet, system) for planet in planets for system in systems
              if abs(_radius(system) - _radius(planet)) >= 1]
     context = project.transformContext()
@@ -173,6 +178,11 @@ def relate(crs=None):
                 context.addCoordinateOperation(source, target, _operation(source, target), False)
         pairs = [(target, source) for source, target in pairs]
     project.setTransformContext(context)
+
+
+def is_false_alarm(first, second):
+    """True if QGIS could not convert the Earth, or another body, to a body that has been in the project."""
+    return bool(_SEEN & {first, second}) and {first, second} <= _SEEN | {'EPSG:4326', 'EPSG:3857'}
 
 
 def use_in_project(crs):

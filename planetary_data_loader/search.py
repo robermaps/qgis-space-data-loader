@@ -6,6 +6,7 @@ import re
 from urllib.parse import quote, urlencode
 
 from . import net
+from .catalog import summary
 
 TREK = 'https://trek.nasa.gov/'
 STAC = 'https://stac.astrogeology.usgs.gov/api/'
@@ -29,6 +30,14 @@ def _overlap(a, b):
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
+def _has_words(doc, words):
+    fields = ('title', 'productLabel', 'description', 'mission', 'instrument', 'productCat1', 'productCat2', 'coverage')
+    text = ' '.join(str(doc.get(field) or '') for field in fields).lower()
+    # A number has to be the whole number: the 17 of Apollo 17 is not in 2017
+    return all(re.search(r'(?<!\d){}(?!\d)'.format(word) if word.isdigit() else re.escape(word), text)
+               for word in words)
+
+
 def trek(body_id, text='', bbox=None, feedback=None):
     """Tiled products of NASA Treks whose text matches."""
     # facetValues is a list separated by "|" that the service expects encoded
@@ -37,17 +46,21 @@ def trek(body_id, text='', bbox=None, feedback=None):
     if text.strip():  # an empty key makes the service fail
         params['key'] = text.strip()
     url = '{}{}/TrekServices/ws/index/eq/searchItems?{}'.format(TREK, body_id, urlencode(params, quote_via=quote))
+    docs, words = net.get_json(url, feedback)['response']['docs'], text.lower().split()
+    if len(words) > 1:  # the service answers with the products that have any of them
+        docs = [doc for doc in docs if _has_words(doc, words)]
     results = []
-    for doc in net.get_json(url, feedback)['response']['docs']:
+    for doc in docs:
         extent = _bbox(doc.get('bbox'))
         if 'Mosaic' not in doc.get('serviceTypes', ()) or (bbox and extent and not _overlap(bbox, extent)):
             continue
         label = doc['productLabel']
         results.append({
-            'id': 'trek_' + label, 'name': doc.get('title') or label, 'body': body_id, 'provider': 'trek',
-            'type': 'raster', 'service': 'trek', 'extent': extent, 'credit': doc.get('mission') or doc.get('instrument'),
+            'id': 'trek:' + label, 'name': doc.get('title') or label, 'body': body_id, 'provider': 'trek',
+            'type': 'raster', 'service': 'trek', 'extent': extent,
+            'credit': doc.get('mission') or doc.get('instrument'),
             'url': '{}tiles/{}/EQ/{}'.format(TREK, TREK_BODIES[body_id], quote(label)),
-            'description': re.sub(r'\s+', ' ', doc.get('description') or '')[:600]})
+            'description': summary(doc.get('description'))})
         if len(results) == LIMIT:
             break
     return results
@@ -90,8 +103,8 @@ def stac(body_id, text='', bbox=None, feedback=None):
             if 'geotiff' not in (asset.get('type') or '') or not asset['href'].startswith('https://'):
                 continue
             results.append({
-                'id': 'stac_{}_{}'.format(item['id'], key), 'body': body_id, 'provider': 'usgs_ard',
+                'id': 'stac:{}_{}'.format(item['id'], key), 'body': body_id, 'provider': 'usgs_ard',
                 'name': '{} - {}'.format(asset.get('title') or key, item['id']), 'type': 'raster',
                 'service': 'cog', 'url': asset['href'], 'credit': collections.get(item['collection']),
-                'description': item['properties'].get('description', '')[:600]})
+                'description': summary(item['properties'].get('description'))})
     return results

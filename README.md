@@ -1,18 +1,19 @@
 # Planetary Data Loader
 
-QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3 (3.34 or later) and in QGIS 4.
+QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3 (3.44 or later) and in QGIS 4.
 
 It replaces [OpenPlanetary Tile Loader](https://github.com/robermaps/optileloader) and [OpenPlanetaryMap Tile Loader](https://github.com/robermaps/opmtileloader).
 
 ## Use
 
-Open the panel from the toolbar or from *Plugins > Planetary Data Loader*, pick a layer and press **Add to QGIS**.
+Open the panel from the toolbar or from *Web > Planetary Data Loader*, pick a layer and press **Add to QGIS**.
 
 - **Catalogue** lists the bundled layers by body and provider.
 - **Online search** finds more products in NASA Treks and in the USGS STAC catalogue.
 - **Set the project to the layer's body** gives the project the coordinate system and ellipsoid of the body, so QGIS measures on it.
 - If the project already shows another body, the panel asks what to do: hide those layers, compare sizes on the same map, start a new project or cancel.
 - Vector datasets are saved as GeoPackage in the QGIS profile, in the `planetary_data_loader` folder. Large ones can be limited to the map view.
+- Vector datasets let the map below be seen: polygons show only their outline, and the geologic units and albedo classes of Mars are half transparent, with one colour each. The colours of the units are those of this plugin (one hue for each kind of terrain, darker the older), not those of the printed map.
 
 ## Sources
 
@@ -61,11 +62,11 @@ Choose **Compare sizes** when the panel asks. The layers stay together on a map 
 
 No real conversion exists between the coordinates of two bodies, and QGIS shows an error each time it looks for one. The plugin stores in the project how to place each body next to the others (metres stay metres, and degrees stay degrees), so these errors do not appear while you work. It updates them when you open a project, add layers by other means or change the project system. The stored rules are listed in *Project > Properties > Transformations*.
 
-QGIS 3.44 still shows the message when it opens a saved project, because it checks the layers before it reads those rules. It does not affect the map or the measurements. QGIS 4.4 does not show it. Layers of other bodies that you add without the plugin can also cause it.
+QGIS 3.44 still looks for a conversion between the Earth and the body in three cases: the first time that you use each body, because its GPS tool keeps the rules it had at the start, and when it opens a saved project or starts a new one, because it changes the map without the rules of the project. This does not affect the map or the measurements, so the plugin closes those notices. They stay in the log messages panel. QGIS 4.4 does not show them.
 
 ## Network
 
-Tiles are read through GDAL, which uses its own network settings: maps may not load behind a proxy that is only configured in QGIS.
+Searches and vector downloads use the network settings of QGIS. Map tiles are read by GDAL, which receives the proxy set in *Settings > Options > Network* each time a map is added, but not its list of excluded addresses.
 
 ## Development
 
@@ -73,8 +74,12 @@ Tiles are read through GDAL, which uses its own network settings: maps may not l
 python3 scripts/build_catalog.py   # rebuild catalog.json from the services
 python3 scripts/check_sources.py   # request a sample of every layer
 python3 scripts/package.py         # create dist/planetary_data_loader.zip
-PLANETARY_LIVE=1 python3 tests/test_qgis.py    # with the Python of QGIS
+python3 tests/test_catalog.py                  # the bundled catalogue
+python3 tests/test_offline.py                  # with the Python of QGIS: the panel and a local server that also fails
+PLANETARY_LIVE=1 python3 tests/test_qgis.py    # the same Python and a connection
 PLANETARY_LIVE=1 python3 tests/test_panel.py   # the same, with the panel
 ```
 
-Tested with QGIS 3.44.16 and 4.4.0 on macOS. It should work from QGIS 3.34, but that version has not been tested. License: GPLv3.
+Tested with QGIS 3.44.0, 3.44.14 and 4.4.0 on Linux, and with 3.44.16 and 4.4.0 on macOS. License: GPLv3.
+
+QGIS 3.44 is the minimum because older versions ignore the sphere of the project when its coordinates are in metres, so their distances and areas on other bodies are wrong or empty.

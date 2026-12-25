@@ -1,16 +1,18 @@
 """The panel: bundled catalogue, online search and the actions that add layers."""
+import traceback
 from html import escape
 
-from qgis.PyQt.QtCore import QTimer, Qt, pyqtSignal
+from qgis.PyQt.QtCore import QTimer, Qt
 from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QDockWidget, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
                                  QPushButton, QSplitter, QTabWidget, QTextBrowser, QTreeWidget, QTreeWidgetItem,
                                  QVBoxLayout, QWidget)
-from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransform, QgsCsException, QgsFeedback, QgsMapLayerType, QgsProject,
-                       QgsRectangle, QgsTask)
+from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransform, QgsCsException, QgsFeedback, QgsMessageLog,
+                       QgsProject, QgsRectangle, QgsTask)
 
 from . import crs, net, raster, search, vector
 from .catalog import BODIES, LAYERS, PROVIDERS, credit, details
 
+TITLE = 'Planetary Data Loader'
 USER_ROLE = Qt.ItemDataRole.UserRole
 
 
@@ -30,9 +32,14 @@ class _Task(QgsTask):
             return True
         except net.Cancelled:
             return False
-        except Exception as error:  # noqa: BLE001 - reported to the user in finished()
-            self.error = error
-            return False
+        # Only the text: the exception would keep the layers of this thread alive
+        except (net.DownloadError, OSError) as error:
+            self.error = str(error)
+        except Exception as error:  # noqa: BLE001 - any other one must not end in an error window of QGIS
+            self.error = 'Unexpected answer or error ({}: {}). The details are in the log messages panel'.format(
+                type(error).__name__, error)
+            QgsMessageLog.logMessage(traceback.format_exc(), TITLE, Qgis.MessageLevel.Critical)
+        return False
 
     def cancel(self):
         """Stop the request in progress too."""
@@ -50,10 +57,8 @@ class _Task(QgsTask):
 class PlanetaryDock(QDockWidget):
     """Dock panel of the plugin."""
 
-    closed = pyqtSignal()
-
     def __init__(self, iface):
-        super().__init__('Planetary Data Loader', iface.mainWindow())
+        super().__init__(TITLE, iface.mainWindow())
         self.setObjectName('PlanetaryDataLoaderDock')
         self.iface = iface
         self.tasks = set()
@@ -63,8 +68,9 @@ class PlanetaryDock(QDockWidget):
         for key, body in BODIES.items():
             self.body.addItem(body['name'], key)
         self.kind = QComboBox()
-        for title, value in ((self.tr('Maps and data'), None), (self.tr('Maps'), 'raster'), (self.tr('Data'), 'vector')):
-            self.kind.addItem(title, value)
+        self.kind.addItem(self.tr('Maps and data'), None)
+        self.kind.addItem(self.tr('Maps'), 'raster')
+        self.kind.addItem(self.tr('Data'), 'vector')
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(self.tr('Filter by name, provider or description'))
         self.filter.setClearButtonEnabled(True)
@@ -116,6 +122,7 @@ class PlanetaryDock(QDockWidget):
         self.add_button = QPushButton(self.tr('Add to QGIS'))
         self.add_button.setEnabled(False)
         self.status = QLabel()
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         content = QWidget()
         layout = QVBoxLayout(content)
@@ -140,7 +147,7 @@ class PlanetaryDock(QDockWidget):
         tree = QTreeWidget()
         tree.setHeaderHidden(True)
         tree.itemSelectionChanged.connect(self._selected)
-        tree.itemDoubleClicked.connect(lambda item: self.add(item.data(0, USER_ROLE)) if item.data(0, USER_ROLE) else None)
+        tree.itemDoubleClicked.connect(lambda _item, _column: self.add_selected())
         return tree
 
     # Catalogue
@@ -173,8 +180,8 @@ class PlanetaryDock(QDockWidget):
     @staticmethod
     def _item(parent, entry):
         item = QTreeWidgetItem(parent, [entry['name']])
-        item.setData(0, USER_ROLE, entry)
-        item.setToolTip(0, entry['name'])
+        item.setData(0, USER_ROLE, (entry,))  # Qt would sort the keys of a dictionary, and with them the legends
+        item.setToolTip(0, escape(entry['name']))
         return item
 
     def _current_tree(self):
@@ -183,7 +190,7 @@ class PlanetaryDock(QDockWidget):
     def selected(self):
         """Entry selected in the visible tab, or None."""
         items = self._current_tree().selectedItems()
-        return items[0].data(0, USER_ROLE) if items else None
+        return items[0].data(0, USER_ROLE)[0] if items else None
 
     def _selected(self):
         entry = self.selected()
@@ -205,6 +212,8 @@ class PlanetaryDock(QDockWidget):
 
     def search(self):
         """Look for products online."""
+        if not self.search_button.isEnabled():  # Enter was pressed again during a search
+            return
         key, text = self.search_body.currentData(), self.text.text()
         bbox = None
         if self.in_view.isChecked():
@@ -279,15 +288,21 @@ class PlanetaryDock(QDockWidget):
         layer.moveToThread(QgsApplication.instance().thread())
         return layer, entry
 
+    def _question(self, title):
+        box = QMessageBox(self)
+        box.setWindowTitle(title)
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        return box
+
     def _add_vector(self, entry, body, use_body):
         bbox = None
         if entry.get('large'):
-            box = QMessageBox(self)
-            box.setWindowTitle(entry['name'])
+            box = self._question(entry['name'])
             box.setText(self.tr('This dataset is large and the full download can take several minutes.'))
             view = box.addButton(self.tr('Current map view'), QMessageBox.ButtonRole.AcceptRole)
             whole = box.addButton(self.tr('Whole dataset'), QMessageBox.ButtonRole.DestructiveRole)
             box.addButton(QMessageBox.StandardButton.Cancel)
+            box.setDefaultButton(view)  # macOS would choose another one
             box.exec()
             if box.clickedButton() == view:
                 bbox = self.view_bbox(body)
@@ -353,8 +368,7 @@ class PlanetaryDock(QDockWidget):
         others = self._other_bodies(body)
         if not others:
             return 'body'
-        box = QMessageBox(self)
-        box.setWindowTitle('Planetary Data Loader')
+        box = self._question(TITLE)
         box.setText(self.tr('This project shows layers of other bodies, and a map can only measure one body.'))
         box.setInformativeText('\n'.join(node.name() for node in others[:5]) + ('\n...' if len(others) > 5 else ''))
         hide = box.addButton(self.tr('Hide those layers'), QMessageBox.ButtonRole.AcceptRole)
@@ -362,6 +376,7 @@ class PlanetaryDock(QDockWidget):
         compare.setToolTip(self.tr('Keep all the layers, in metres, on a Mercator map'))
         new = box.addButton(self.tr('New project'), QMessageBox.ButtonRole.ActionRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(hide)  # macOS would choose another one
         box.exec()
         if box.clickedButton() == hide:
             for node in others:
@@ -369,14 +384,14 @@ class PlanetaryDock(QDockWidget):
             return 'body'
         if box.clickedButton() == compare:
             project = QgsProject.instance()
-            degrees = crs.in_degrees(project.crs())
-            if degrees:  # degrees hide the size of the bodies
+            degrees = crs.in_degrees(project.crs()) or not project.crs().isValid()
+            if degrees:  # degrees, or no system at all, hide the size of the bodies
                 for node in others:
                     crs.relate(node.layer().crs())
                 crs.use_earth_mercator()
             if crs.is_mercator(project.crs()):
                 for node in others:
-                    if node.layer().type() == QgsMapLayerType.RasterLayer:
+                    if node.layer().type() == Qgis.LayerType.Raster:
                         raster.cut_poles(node.layer())
             if degrees:
                 self.iface.mapCanvas().zoomToFullExtent()
@@ -424,15 +439,19 @@ class PlanetaryDock(QDockWidget):
                      lambda error: finish(failed or self._failed, error))
         self.tasks.add(task)
         self.status.setText(self.tr('Working: {}').format(title))
-        QgsApplication.taskManager().addTask(task)
+        manager = QgsApplication.taskManager()
+        # QGIS ends its idle threads after 30 seconds and, with each one, the definition of the systems
+        # that it was the first to use: the layers would lose the size and the position of their body
+        manager.threadPool().setExpiryTimeout(-1)
+        manager.addTask(task)
 
     def _failed(self, error):
-        if error is not None:
-            self._message(str(error), True)
+        if error is not None:  # None when it was cancelled
+            self._message(error, True)
 
     def _message(self, text, warning=False):
         level = Qgis.MessageLevel.Warning if warning else Qgis.MessageLevel.Success
-        self.iface.messageBar().pushMessage('Planetary Data Loader', text, level=level, duration=8 if warning else 4)
+        self.iface.messageBar().pushMessage(TITLE, escape(text), level=level, duration=8 if warning else 4)
 
     def stop(self):
         """Cancel the background work (the plugin is being unloaded)."""
@@ -440,8 +459,3 @@ class PlanetaryDock(QDockWidget):
             task.done = task.failed = lambda value: None
             task.cancel()
         self.tasks.clear()
-
-    def closeEvent(self, event):  # noqa: N802 - Qt name
-        """Tell the plugin that the panel was closed."""
-        self.closed.emit()
-        super().closeEvent(event)

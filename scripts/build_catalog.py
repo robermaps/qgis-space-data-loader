@@ -10,6 +10,7 @@ import html
 import json
 import os
 import re
+import textwrap
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,6 +130,35 @@ USGS_DATASETS = [
     ('mars_hirise_footprints', 'HiRISE observation footprints (equatorial)', 'mars/hirise-observation-footprints-equatorial', 1000, 'NASA/JPL/University of Arizona, PDS ODE'),
 ]
 
+# Colours of the datasets that are read by class. The 44 units of the geologic map have one hue for each kind of
+# terrain, and the older ones are darker. They are not the colours of the printed map
+CLASSES = {
+    'mars_geology_units': {'field': 'unit', 'label': 'unitdesc', 'colors': {
+        # highland
+        'eNh': '#63321d', 'eNhm': '#795928', 'mNh': '#974c2c', 'mNhm': '#ac7e39', 'lNh': '#c7683f', 'Nhu': '#ca9f5f',
+        'Nhe': '#d79174', 'HNhu': '#dbbd92', 'eHh': '#e6bba8',
+        # volcanic
+        'Nve': '#701018', 'lNv': '#7e2057', 'eHv': '#a41723', 'Hve': '#ae2c78', 'lHv': '#d91f2e', 'lHvf': '#d14597',
+        'AHv': '#e64e5b', 'Av': '#dd76b2', 'Ave': '#ed838c', 'lAv': '#e9a6cd', 'lAvf': '#f5b8bd',
+        # transition
+        'HNt': '#395922', 'eHt': '#2a7e46', 'Ht': '#639b3b', 'Hto': '#44c16d', 'lHt': '#91c76b', 'Htu': '#88d7a3',
+        'AHtu': '#c3e0ae',
+        # basin
+        'HNb': '#867713', 'eHb': '#c4ae1c', 'lHb': '#e4cf44', 'eAb': '#eddf82',
+        # lowland
+        'lHl': '#279b8f', 'mAl': '#85e0d7',
+        # polar
+        'Hp': '#1f3a7a', 'Hpe': '#1e7cab', 'Hpu': '#325ec7', 'Ap': '#49addf', 'Apu': '#7a98de', 'lApc': '#9ad1ed',
+        'lApd': '#c6d3f1',
+        # apron
+        'ANa': '#64358d', 'Aa': '#9a67c5', 'lAa': '#ceb5e3',
+        # impact
+        'AHi': '#ffff33'}},
+    'mars_albedo': {'field': 'dn', 'colors': {
+        '0': '#1a1a1a', '60': '#404040', '107': '#666666', '149': '#8c8c8c', '187': '#b2b2b2', '222': '#d9d9d9',
+        '255': '#ffffff'}},
+}
+
 # Mosaics replaced by newer ones, and layers that the server fails to draw (December 2026)
 SKIP = re.compile(r'MDIM20|_warp$|(?<!north_)(?<!south_)May2013|^MESSENGER_(north|south)$|_v8$|MESSENGER_Mariner|Moon2.5M_Quads|Mercury5M_Quads|Venus5M_Quads|'
                   r'Ceres_FC_HAMO_SPole')
@@ -146,7 +176,7 @@ RESOLUTION = {
 SERVER_RADIUS = {'ceres': 470000, 'mars': 3376200, 'charon': 593000}
 
 # Global maps that the server gives centred on 180 degrees
-CENTRED_ON_180 = {'usgs_moon_simp_cyl_LOLA_steel'}
+CENTRED_ON_180 = {'usgs:moon_simp_cyl_LOLA_steel'}
 
 
 def fetch(url):
@@ -180,9 +210,10 @@ def usgs_rasters(path):
             continue
         abstract = re.search(r'(?s)<Abstract>(.*?)<', block)
         description = clean(abstract[1]) if abstract else ''
-        entry = {'id': 'usgs_{}_{}_{}'.format(body, view, name[1]), 'body': body, 'name': clean(title[1]),
+        entry = {'id': 'usgs:{}_{}_{}'.format(body, view, name[1]), 'body': body, 'name': clean(title[1]),
                  'provider': 'usgs', 'type': 'raster', 'service': 'wms', 'url': USGS + path + '.map&',
-                 'layer': name[1], 'crs': kind, 'description': description[:600]}
+                 'layer': name[1], 'crs': kind,
+                 'description': textwrap.shorten(description, 600, placeholder='\u2026')}
         sizes = [float(number) * (1000 if unit == 'km' else 1) for number, unit in re.findall(
             r'(\d+(?:\.\d+)?)\s*(m|km|meters?)\s*(?:/|per )\s*p', entry['name'] + ' ' + description)]
         # Some descriptions only give the size of the worst images of the mosaic
@@ -217,7 +248,7 @@ def usgs_names(path):
         if '<gml:featureMember>' not in sample:
             continue
         shape = 'outlines' if layer.endswith('POLY') else 'centre points'
-        entries.append({'id': 'usgs_names_' + layer.lower(), 'body': body, 'provider': 'usgs_vector',
+        entries.append({'id': 'usgs:names_' + layer.lower(), 'body': body, 'provider': 'usgs_vector',
                         'name': 'IAU nomenclature ({})'.format(shape), 'type': 'vector', 'service': 'wfs',
                         'url': url, 'layer': layer, 'credit': 'IAU/USGS Gazetteer of Planetary Nomenclature'})
     return entries
@@ -227,11 +258,11 @@ def static_entries():
     """Entries that do not come from the USGS capabilities."""
     entries = []
     for key, body, name, url, tms, zoom, credit in OPM:
-        entries.append({'id': 'opm_' + key, 'body': body, 'name': name, 'provider': 'opm', 'type': 'raster',
+        entries.append({'id': 'opm:' + key, 'body': body, 'name': name, 'provider': 'opm', 'type': 'raster',
                         'service': 'tiles', 'grid': 'mercator', 'url': url + '/{z}/{x}/{y}.png', 'tms': tms,
                         'max_zoom': zoom, 'credit': credit})
     for body, name, product, extension, zoom, credit in TREK:
-        entry = {'id': 'trek_' + product, 'body': body, 'name': name, 'provider': 'trek', 'type': 'raster',
+        entry = {'id': 'trek:' + product, 'body': body, 'name': name, 'provider': 'trek', 'type': 'raster',
                  'service': 'tiles', 'grid': 'geographic', 'max_zoom': zoom, 'credit': credit,
                  'url': 'https://trek.nasa.gov/tiles/{}/EQ/{}/1.0.0/default/default028mm/{{z}}/{{y}}/{{x}}.{}'.format(
                      body.capitalize(), product, extension)}
@@ -239,17 +270,20 @@ def static_entries():
             entry['lon_shift'] = 180
         entries.append(entry)
     entries.append({
-        'id': 'murray_ctx', 'body': 'mars', 'name': 'CTX Global Mosaic (beta01, about 5 m/pixel)', 'provider': 'murray',
+        'id': 'murray:ctx', 'body': 'mars', 'name': 'CTX Global Mosaic (beta01, about 5 m/pixel)', 'provider': 'murray',
         'type': 'raster', 'service': 'tiles', 'grid': 'geographic', 'tile_size': 512, 'max_zoom': 12,
         'url': 'https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{z}/{y}/{x}',
         'description': 'Preliminary uncontrolled mosaic of Context Camera images.'})
     for key, body, name, table, large in OPM_DATASETS:
-        entries.append({'id': 'opm_' + key, 'body': body, 'name': name, 'provider': 'opm', 'type': 'vector',
+        entries.append({'id': 'opm:' + key, 'body': body, 'name': name, 'provider': 'opm', 'type': 'vector',
                         'service': 'carto', 'table': table, 'page': 20000, 'large': large})
     for key, name, collection, page, credit in USGS_DATASETS:
-        entries.append({'id': 'usgs_' + key, 'body': 'mars', 'name': name, 'provider': 'usgs_vector',
+        entries.append({'id': 'usgs:' + key, 'body': 'mars', 'name': name, 'provider': 'usgs_vector',
                         'type': 'vector', 'service': 'ogcapi', 'url': OGC + collection, 'page': page,
                         'large': True, 'credit': credit})
+    for entry in entries:
+        if entry['id'].partition(':')[2] in CLASSES:
+            entry['classes'] = CLASSES[entry['id'].partition(':')[2]]
     return entries
 
 
@@ -261,7 +295,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
         found = list(pool.map(lambda p: usgs_names(p) if 'nomen' in p else usgs_rasters(p), paths))
     layers = static_entries() + [entry for group in found for entry in group]
-    ids = [entry['id'] for entry in layers]
+    ids = [entry['id'] for entry in layers]  # "provider:name"; without the colon some look like passwords to scanners
     if len(set(ids)) != len(ids):
         raise SystemExit('Repeated ids')
     bodies = {key: dict(zip(('name', 'group', 'radius', 'iau'), value)) for key, value in BODIES.items()
