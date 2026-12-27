@@ -1,8 +1,17 @@
-# Planetary Data Loader
+<p align="center">
+  <a href="https://robermaps.com/en/qgis-planetary-data-loader"><img src="images/header.jpg" alt="Mars divided into wedges, each one with a different map, surrounded by the Moon, Venus, Mercury, Ceres, Europa and Io" width="720"></a>
+</p>
 
-[![Mars divided into wedges, each one with a different map, surrounded by the Moon, Venus, Mercury, Ceres, Europa and Io](images/header.jpg)](https://robermaps.com/en/qgis-planetary-data-loader)
+<h1 align="center">Planetary Data Loader</h1>
 
-**[Website and full catalogue](https://robermaps.com/en/qgis-planetary-data-loader)** · [Página en español](https://robermaps.com/qgis-planetary-data-loader)
+<p align="center">
+  <a href="https://robermaps.com/en/qgis-planetary-data-loader">Plugin page</a> ·
+  <a href="https://robermaps.com/en/qgis-planetary-data-loader#catalogue">Full catalogue</a> ·
+  <a href="https://robermaps.com/descargas/planetary_data_loader-1.0.0.zip">Download</a> ·
+  <a href="https://github.com/robermaps/qgis-planetary-data/issues">Report a problem</a> ·
+  <a href="mailto:planetarydataloader@robermaps.com">Contact</a> ·
+  <a href="https://robermaps.com/qgis-planetary-data-loader">Español</a>
+</p>
 
 QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3 (3.44 or later) and in QGIS 4.
 
