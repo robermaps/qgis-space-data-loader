@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-AGENT = {'User-Agent': 'planetary-data-loader-check/1.0'}
+AGENT = {'User-Agent': 'space-data-loader-check/1.0'}
 SRS = {'geographic': 'EPSG:4326', 'north': 'EPSG:32661', 'south': 'EPSG:32761'}
 
 
@@ -61,7 +61,7 @@ def check(entry):
 
 def main():
     """Check the layers and exit with an error if any fails."""
-    with open(os.path.join(ROOT, 'planetary_data_loader', 'catalog.json'), encoding='utf-8') as source:
+    with open(os.path.join(ROOT, 'space_data_loader', 'catalog.json'), encoding='utf-8') as source:
         layers = json.load(source)['layers']
     layers = [entry for entry in layers if not sys.argv[1:] or sys.argv[1] in entry['id']]
     with concurrent.futures.ThreadPoolExecutor(6) as pool:

@@ -1,9 +1,9 @@
-"""Create dist/planetary_data_loader.zip, ready for plugins.qgis.org."""
+"""Create dist/space_data_loader.zip, ready for plugins.qgis.org."""
 import os
 import zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-NAME = 'planetary_data_loader'
+NAME = 'space_data_loader'
 
 
 def main():

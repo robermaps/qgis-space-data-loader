@@ -20,8 +20,8 @@ except ImportError as error:
 
 start_app()
 
-from planetary_data_loader import crs, raster, search, vector  # noqa: E402
-from planetary_data_loader.catalog import BODIES, LAYERS  # noqa: E402
+from space_data_loader import crs, raster, search, vector  # noqa: E402
+from space_data_loader.catalog import BODIES, LAYERS  # noqa: E402
 
 ENTRIES = {entry['id']: entry for entry in LAYERS}
 LIVE = unittest.skipUnless(os.environ.get('PLANETARY_LIVE'), 'needs PLANETARY_LIVE=1')

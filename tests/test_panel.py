@@ -26,9 +26,9 @@ except ImportError as error:
 
 start_app()
 
-import planetary_data_loader  # noqa: E402
-from planetary_data_loader import crs, raster  # noqa: E402
-from planetary_data_loader.catalog import BODIES, LAYERS  # noqa: E402
+import space_data_loader  # noqa: E402
+from space_data_loader import crs, raster  # noqa: E402
+from space_data_loader.catalog import BODIES, LAYERS  # noqa: E402
 
 ENTRIES = {entry['id']: entry for entry in LAYERS}
 PICTURES = sys.argv.pop() if len(sys.argv) > 1 and os.path.isdir(sys.argv[-1]) else None
@@ -122,7 +122,7 @@ class PanelTest(unittest.TestCase):
         self.errors = []
         QgsApplication.messageLog().messageReceived.connect(self.log)
         self.iface = Iface()
-        self.plugin = planetary_data_loader.classFactory(self.iface)
+        self.plugin = space_data_loader.classFactory(self.iface)
         self.plugin.initGui()
         self.iface.actions[0].trigger()
         self.dock = self.plugin.dock

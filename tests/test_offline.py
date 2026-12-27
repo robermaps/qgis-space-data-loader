@@ -25,9 +25,9 @@ from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCo
                        QgsRasterLayer, QgsRectangle, QgsVectorLayer)
 from qgis.gui import QgsMessageBar  # noqa: E402
 
-import planetary_data_loader  # noqa: E402
-from planetary_data_loader import crs, raster, search, vector  # noqa: E402
-from planetary_data_loader.catalog import BODIES, LAYERS, PROVIDERS  # noqa: E402
+import space_data_loader  # noqa: E402
+from space_data_loader import crs, raster, search, vector  # noqa: E402
+from space_data_loader.catalog import BODIES, LAYERS, PROVIDERS  # noqa: E402
 
 GML = ('<?xml version="1.0"?><wfs:FeatureCollection xmlns:ms="http://mapserver.gis.umn.edu/mapserver" '
        'xmlns:wfs="http://www.opengis.net/wfs" xmlns:gml="http://www.opengis.net/gml">{}</wfs:FeatureCollection>')
@@ -192,7 +192,7 @@ class OfflineTest(unittest.TestCase):
             self.messages.append((level, text))
             push(title, text, level=level, duration=duration)
         self.iface.bar.pushMessage = record
-        self.plugin = planetary_data_loader.classFactory(self.iface)
+        self.plugin = space_data_loader.classFactory(self.iface)
         self.plugin.initGui()
         self.iface.actions[0].trigger()
         self.dock = self.plugin.dock
@@ -653,7 +653,7 @@ class OfflineTest(unittest.TestCase):
         project = QgsProject.instance()
         for opened in (False, True, False, True):
             self.plugin.unload()
-            self.plugin = planetary_data_loader.classFactory(self.iface)
+            self.plugin = space_data_loader.classFactory(self.iface)
             self.plugin.initGui()
             if opened:
                 self.iface.actions[0].trigger()

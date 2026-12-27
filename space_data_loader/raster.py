@@ -12,7 +12,7 @@ from qgis.core import QgsDataProvider, QgsProject, QgsRasterLayer
 
 from . import crs as body_crs
 
-USER_AGENT = 'QGIS-Planetary-Data-Loader/1.0'
+USER_AGENT = 'QGIS-Space-Data-Loader/1.0'
 
 # Latitude where the Mercator map of a sphere is square
 MERCATOR_LIMIT = math.degrees(math.atan(math.sinh(math.pi)))

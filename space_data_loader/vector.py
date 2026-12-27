@@ -31,7 +31,7 @@ _LOCK = threading.Lock()
 
 def folder():
     """Folder of the user profile where downloaded datasets are kept."""
-    path = os.path.join(QgsApplication.qgisSettingsDirPath(), 'planetary_data_loader')
+    path = os.path.join(QgsApplication.qgisSettingsDirPath(), 'space_data_loader')
     os.makedirs(path, exist_ok=True)
     return path
 

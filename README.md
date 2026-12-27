@@ -1,16 +1,16 @@
 <p align="center">
-  <a href="https://robermaps.com/en/qgis-planetary-data-loader"><img src="images/header.jpg" alt="Mars divided into wedges, each one with a different map, surrounded by the Moon, Venus, Mercury, Ceres, Europa and Io" width="720"></a>
+  <a href="https://robermaps.com/en/qgis-space-data-loader"><img src="images/header.jpg" alt="Mars divided into wedges, each one with a different map, surrounded by the Moon, Venus, Mercury, Ceres, Europa and Io" width="720"></a>
 </p>
 
-<h1 align="center"><img src="images/logo.svg" alt="" width="48" align="center"> Planetary Data Loader</h1>
+<h1 align="center"><img src="images/logo.svg" alt="" width="48" align="center"> Space Data Loader</h1>
 
 <p align="center">
-  <a href="https://robermaps.com/en/qgis-planetary-data-loader">Plugin page</a> ·
-  <a href="https://robermaps.com/en/qgis-planetary-data-loader#catalogue">Full catalogue</a> ·
-  <a href="https://robermaps.com/descargas/planetary_data_loader-1.0.0.zip">Download</a> ·
-  <a href="https://github.com/robermaps/qgis-planetary-data/issues">Report a problem</a> ·
-  <a href="mailto:planetarydataloader@robermaps.com">Contact</a> ·
-  <a href="https://robermaps.com/qgis-planetary-data-loader">Español</a>
+  <a href="https://robermaps.com/en/qgis-space-data-loader">Plugin page</a> ·
+  <a href="https://robermaps.com/en/qgis-space-data-loader#catalogue">Full catalogue</a> ·
+  <a href="https://robermaps.com/descargas/space_data_loader-1.0.0.zip">Download</a> ·
+  <a href="https://github.com/robermaps/qgis-space-data/issues">Report a problem</a> ·
+  <a href="mailto:spacedataloader@robermaps.com">Contact</a> ·
+  <a href="https://robermaps.com/qgis-space-data-loader">Español</a>
 </p>
 
 QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3 (3.44 or later) and in QGIS 4.
@@ -19,13 +19,13 @@ It replaces [OpenPlanetary Tile Loader](https://github.com/robermaps/optileloade
 
 ## Use
 
-Open the panel from the toolbar or from *Web > Planetary Data Loader*, pick a layer and press **Add to QGIS**.
+Open the panel from the toolbar or from *Web > Space Data Loader*, pick a layer and press **Add to QGIS**.
 
 - **Catalogue** lists the bundled layers by body and provider.
 - **Online search** finds more products in NASA Treks and in the USGS STAC catalogue.
 - **Set the project to the layer's body** gives the project the coordinate system and ellipsoid of the body, so QGIS measures on it.
 - If the project already shows another body, the panel asks what to do: hide those layers, compare sizes on the same map, start a new project or cancel.
-- Vector datasets are saved as GeoPackage in the QGIS profile, in the `planetary_data_loader` folder. Large ones can be limited to the map view.
+- Vector datasets are saved as GeoPackage in the QGIS profile, in the `space_data_loader` folder. Large ones can be limited to the map view.
 - Vector datasets let the map below be seen: polygons show only their outline, and the geologic units and albedo classes of Mars are half transparent, with one colour each. The colours of the units are those of this plugin (one hue for each kind of terrain, darker the older), not those of the printed map.
 
 ## Sources
@@ -86,7 +86,7 @@ Searches and vector downloads use the network settings of QGIS. Map tiles are re
 ```sh
 python3 scripts/build_catalog.py   # rebuild catalog.json from the services
 python3 scripts/check_sources.py   # request a sample of every layer
-python3 scripts/package.py         # create dist/planetary_data_loader.zip
+python3 scripts/package.py         # create dist/space_data_loader.zip
 python3 tests/test_catalog.py                  # the bundled catalogue
 python3 tests/test_offline.py                  # with the Python of QGIS: the panel and a local server that also fails
 PLANETARY_LIVE=1 python3 tests/test_qgis.py    # the same Python and a connection

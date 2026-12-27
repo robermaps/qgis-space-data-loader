@@ -1,4 +1,4 @@
-"""Build planetary_data_loader/catalog.json.
+"""Build space_data_loader/catalog.json.
 
 OpenPlanetaryMap, Treks, CTX and the vector datasets are listed here; the USGS
 map layers and nomenclature are read from the capabilities of the server.
@@ -14,8 +14,8 @@ import textwrap
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TARGET = os.path.join(HERE, '..', 'planetary_data_loader', 'catalog.json')
-AGENT = {'User-Agent': 'planetary-data-loader-build/1.0'}
+TARGET = os.path.join(HERE, '..', 'space_data_loader', 'catalog.json')
+AGENT = {'User-Agent': 'space-data-loader-build/1.0'}
 USGS = 'https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/'
 OGC = 'https://astrogeology.usgs.gov/pygeoapi/collections/'
 

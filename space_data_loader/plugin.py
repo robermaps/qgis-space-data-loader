@@ -8,10 +8,10 @@ from qgis.core import Qgis, QgsProject
 
 from . import crs
 
-TITLE = 'Planetary Data Loader'
+TITLE = 'Space Data Loader'
 
 
-class PlanetaryDataLoader:
+class SpaceDataLoader:
     """Registers the panel in QGIS."""
 
     def __init__(self, iface):
@@ -25,7 +25,7 @@ class PlanetaryDataLoader:
         icon = QIcon(os.path.join(os.path.dirname(__file__), 'icon.png'))
         self.action = QAction(icon, TITLE, self.iface.mainWindow())
         self.action.setCheckable(True)
-        self.action.setToolTip(QCoreApplication.translate('PlanetaryDataLoader', 'Add planetary maps and data'))
+        self.action.setToolTip(QCoreApplication.translate('SpaceDataLoader', 'Add planetary maps and data'))
         self.action.toggled.connect(self.toggle)
         self.iface.addToolBarIcon(self.action)
         self.iface.addPluginToWebMenu(TITLE, self.action)
@@ -62,8 +62,8 @@ class PlanetaryDataLoader:
         if self.dock is None:
             if not visible:
                 return
-            from .dock import PlanetaryDock
-            self.dock = PlanetaryDock(self.iface)
+            from .dock import SpaceDock
+            self.dock = SpaceDock(self.iface)
             self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
             # The panel can also be closed or opened from its own title bar and from View > Panels
             self.dock.toggleViewAction().toggled.connect(self.action.setChecked)

@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 
-FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'planetary_data_loader')
+FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'space_data_loader')
 PATH = os.path.join(FOLDER, 'catalog.json')
 FIELDS = {'tiles': ('url', 'grid', 'max_zoom'), 'wms': ('url', 'layer', 'crs', 'bounds', 'resolution'),
           'wfs': ('url', 'layer'), 'carto': ('table', 'page'), 'ogcapi': ('url', 'page')}

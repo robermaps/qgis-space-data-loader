@@ -12,7 +12,7 @@ from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransform, QgsCsExcept
 from . import crs, net, raster, search, vector
 from .catalog import BODIES, LAYERS, PROVIDERS, credit, details
 
-TITLE = 'Planetary Data Loader'
+TITLE = 'Space Data Loader'
 USER_ROLE = Qt.ItemDataRole.UserRole
 
 
@@ -54,12 +54,12 @@ class _Task(QgsTask):
             self.failed(self.error)
 
 
-class PlanetaryDock(QDockWidget):
+class SpaceDock(QDockWidget):
     """Dock panel of the plugin."""
 
     def __init__(self, iface):
         super().__init__(TITLE, iface.mainWindow())
-        self.setObjectName('PlanetaryDataLoaderDock')
+        self.setObjectName('SpaceDataLoaderDock')
         self.iface = iface
         self.tasks = set()
 
