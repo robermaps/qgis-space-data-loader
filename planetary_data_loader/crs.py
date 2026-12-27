@@ -162,7 +162,7 @@ def relate(crs=None):
     pairs = [(planet, system) for planet in planets for system in systems
              if abs(_radius(system) - _radius(planet)) >= 1]
     context = project.transformContext()
-    # Up to 1.0.5, degrees without a code were taken for metres: replace those rules, saved in the project
+    # Early test versions took degrees without a code for metres: replace those rules, saved in the project
     wrong = [pair for pair in pairs if in_degrees(pair[0]) != in_degrees(pair[1]) and context.hasTransform(*pair)
              and context.calculateCoordinateOperation(*pair) == '+proj=noop']
     for source, target in wrong:

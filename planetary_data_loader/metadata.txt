@@ -3,7 +3,7 @@ name=Planetary Data Loader
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Load maps and vector data of the Moon, Mars and other planets, moons and asteroids
-version=1.0.11
+version=1.0.0
 author=Robermaps
 email=robermaps@outlook.es
 about=Browse one catalogue of free planetary maps and data and add them to QGIS with the real size and coordinate system of each body. Needs an internet connection.
@@ -13,21 +13,10 @@ about=Browse one catalogue of free planetary maps and data and add them to QGIS 
     TRANSFORMATION MESSAGES: no real conversion exists between two bodies. The plugin avoids the QGIS errors about it. QGIS 3.44 still looks for one when it changes to another body: the plugin closes that notice, which does not affect the map or the measurements, and QGIS keeps it in the log messages panel.
     TERMS: each layer keeps the credit and terms of its provider; check them before you publish a map. OpenPlanetaryMap publishes no licence, and maps with Kaguya data need a credit to JAXA.
     Tested with QGIS 3.44 and 4.4. Replaces OpenPlanetary Tile Loader and OpenPlanetaryMap Tile Loader. Not affiliated with NASA, USGS, JAXA, Caltech or OpenPlanetary.
-changelog=1.0.11: the legends of the geologic units and albedo classes of Mars follow their order (kind of terrain and age, dark to bright) instead of the alphabet.
-    1.0.10: vector data no longer hide the map below. Polygons such as names, contours and image footprints show only their outline, and the geologic units and albedo classes of Mars are half transparent, with one colour each.
-    1.0.9: in QGIS 3.44, the plugin closes the red "No transform available" notices that QGIS shows with other bodies (they stay in the log). Searches in Treks need all the words, the Enter key chooses the safest answer in the questions, and long descriptions no longer end in the middle of a word.
-    1.0.8: maps and data keep their coordinate system when QGIS is idle for more than 30 seconds. Before, they lost it: the panel took them for layers of another body, and new layers could be misplaced.
-    1.0.7: needs QGIS 3.44 or later, because older versions measure wrongly on other bodies when the project is in metres. Vector downloads no longer depend on closing temporary files, which could make them fail on Windows, and two downloads of the same data at once no longer share a file. Clear messages when a service gives an unexpected answer, no error when another plugin changes the way GDAL reports errors, faster in projects with many layers, the toolbar button always shows if the panel is open, and QGIS can show the coordinates in degrees when the project uses a polar map. The plugin is now in the Web menu.
-    1.0.6: vector data and the maps of Bennu and Ryugu keep their size next to other bodies, the polar maps of Mars and the north polar map of Charon have the right scale, and the LOLA Steel Ramp map of the Moon is no longer turned 180 degrees. Add these maps again in projects that already have them.
-    1.0.5: bodies keep their size when the project changes outside the panel, for example when a layer is added by other means or the project system changes. Before, they could be drawn as a tiny dot.
-    1.0.4: newer polar mosaics of Mercury, and nomenclature outlines that cross the 180 meridian no longer draw lines across the map.
-    1.0.3: "Compare sizes" cuts the maps in degrees at latitude 85, so they are not stretched towards the poles.
-    1.0.2: no more transformation errors while working with several bodies, and new option to compare their sizes.
-    1.0.1: the project changes before the layer is added, and the panel asks about layers of other bodies.
-    1.0.0: first version.
+changelog=1.0.0: first version.
 tracker=https://github.com/robermaps/qgis-planetary-data/issues
 repository=https://github.com/robermaps/qgis-planetary-data
-homepage=https://github.com/robermaps/qgis-planetary-data
+homepage=https://robermaps.com/en/qgis-planetary-data-loader
 hasProcessingProvider=no
 tags=planetary, moon, mars, mercury, venus, titan, europa, nasa, usgs, trek, openplanetarymap, basemaps, nomenclature, geology, stac
 category=Web
