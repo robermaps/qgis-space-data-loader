@@ -2,7 +2,7 @@
   <a href="https://robermaps.com/en/qgis-planetary-data-loader"><img src="images/header.jpg" alt="Mars divided into wedges, each one with a different map, surrounded by the Moon, Venus, Mercury, Ceres, Europa and Io" width="720"></a>
 </p>
 
-<h1 align="center">Planetary Data Loader</h1>
+<h1 align="center"><img src="images/logo.svg" alt="" width="48" align="center"> Planetary Data Loader</h1>
 
 <p align="center">
   <a href="https://robermaps.com/en/qgis-planetary-data-loader">Plugin page</a> ·
