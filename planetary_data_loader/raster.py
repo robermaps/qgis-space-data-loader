@@ -52,8 +52,10 @@ def tiles_source(entry, body):
     window = _bounds(bounds) + (
         '<TileLevel>{}</TileLevel><TileCountX>{}</TileCountX><TileCountY>1</TileCountY><YOrigin>{}</YOrigin>'
     ).format(level, columns, 'bottom' if entry.get('tms') else 'top')
+    # Without the levels that the server cannot give: one tile with an error leaves the whole map blank
+    extra = '<OverviewCount>{}</OverviewCount>'.format(level - entry['min_zoom']) if entry.get('min_zoom') else ''
     source = _document('<Service name="TMS"><ServerUrl>{}</ServerUrl></Service>'.format(_xml(url)),
-                       window, wkt, size)
+                       window, wkt, size, extra)
     if entry.get('lon_shift'):
         width, height = columns * size * 2 ** level, size * 2 ** level
         return _swap_halves(source, wkt, width, height)

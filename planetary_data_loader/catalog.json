@@ -735,6 +735,7 @@
    "service": "tiles",
    "grid": "geographic",
    "tile_size": 512,
+   "min_zoom": 1,
    "max_zoom": 12,
    "url": "https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{z}/{y}/{x}",
    "description": "Preliminary uncontrolled mosaic of Context Camera images."

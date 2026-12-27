@@ -269,10 +269,11 @@ def static_entries():
         if body == 'titan':
             entry['lon_shift'] = 180
         entries.append(entry)
+    # The first tile of level 0 of this server always answers with an error 500
     entries.append({
         'id': 'murray:ctx', 'body': 'mars', 'name': 'CTX Global Mosaic (beta01, about 5 m/pixel)', 'provider': 'murray',
-        'type': 'raster', 'service': 'tiles', 'grid': 'geographic', 'tile_size': 512, 'max_zoom': 12,
-        'url': 'https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{z}/{y}/{x}',
+        'type': 'raster', 'service': 'tiles', 'grid': 'geographic', 'tile_size': 512, 'min_zoom': 1,
+        'max_zoom': 12, 'url': 'https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{z}/{y}/{x}',
         'description': 'Preliminary uncontrolled mosaic of Context Camera images.'})
     for key, body, name, table, large in OPM_DATASETS:
         entries.append({'id': 'opm:' + key, 'body': body, 'name': name, 'provider': 'opm', 'type': 'vector',

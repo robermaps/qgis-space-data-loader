@@ -26,7 +26,7 @@ from qgis.core import (Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCo
 from qgis.gui import QgsMessageBar  # noqa: E402
 
 import planetary_data_loader  # noqa: E402
-from planetary_data_loader import crs, search, vector  # noqa: E402
+from planetary_data_loader import crs, raster, search, vector  # noqa: E402
 from planetary_data_loader.catalog import BODIES, LAYERS, PROVIDERS  # noqa: E402
 
 GML = ('<?xml version="1.0"?><wfs:FeatureCollection xmlns:ms="http://mapserver.gis.umn.edu/mapserver" '
@@ -277,6 +277,13 @@ class OfflineTest(unittest.TestCase):
                 self.assertTrue(crs.same_body(layer.crs(), BODIES[ENTRIES[key]['body']]))
         self.assertEqual(len(self.layers()), len(keys))
         self.assertEqual(len(self.files()), 2)
+
+    def test_level_with_errors(self):
+        """The CTX server fails at level 0, which left Mars blank in small windows: the map ends at level 1."""
+        entry = next(layer for layer in LAYERS if layer['id'] == 'murray:ctx')
+        dataset = gdal.Open(raster.source(entry, BODIES['mars']))
+        band = dataset.GetRasterBand(1)
+        self.assertEqual(band.GetOverview(band.GetOverviewCount() - 1).XSize, 2 * 512 * 2)
 
     def test_pages_and_extent(self):
         """Large datasets ask first and join their pages."""
