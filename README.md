@@ -2,7 +2,7 @@
 
 [![Mars opened in wedges, each one with a different map, surrounded by the Moon, Venus, Mercury, Ceres, Europa and Io](images/header.jpg)](https://robermaps.com/en/qgis-planetary-data-loader)
 
-**[Try it in your browser](https://robermaps.com/en/qgis-planetary-data-loader)** · [Página en español](https://robermaps.com/qgis-planetary-data-loader)
+**[Website and full catalogue](https://robermaps.com/en/qgis-planetary-data-loader)** · [Página en español](https://robermaps.com/qgis-planetary-data-loader)
 
 QGIS plugin to add maps and vector data of the Moon, Mars and more than 40 other planets, moons and asteroids. One package works in QGIS 3 (3.44 or later) and in QGIS 4.
 
