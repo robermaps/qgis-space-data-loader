@@ -8,7 +8,7 @@
   <a href="https://robermaps.com/en/qgis-space-data-loader">Plugin page</a> ·
   <a href="https://robermaps.com/en/qgis-space-data-loader#catalogue">Full catalogue</a> ·
   <a href="https://robermaps.com/descargas/space_data_loader-1.0.0.zip">Download</a> ·
-  <a href="https://github.com/robermaps/qgis-space-data/issues">Report a problem</a> ·
+  <a href="https://github.com/robermaps/qgis-space-data-loader/issues">Report a problem</a> ·
   <a href="mailto:spacedataloader@robermaps.com">Contact</a> ·
   <a href="https://robermaps.com/qgis-space-data-loader">Español</a>
 </p>

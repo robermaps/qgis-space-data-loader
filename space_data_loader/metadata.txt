@@ -14,8 +14,8 @@ about=Browse one catalogue of free planetary maps and data and add them to QGIS 
     TERMS: each layer keeps the credit and terms of its provider; check them before you publish a map. OpenPlanetaryMap publishes no licence, and maps with Kaguya data need a credit to JAXA.
     Tested with QGIS 3.44 and 4.4. Replaces OpenPlanetary Tile Loader and OpenPlanetaryMap Tile Loader. Not affiliated with NASA, USGS, JAXA, Caltech or OpenPlanetary.
 changelog=1.0.0: first version.
-tracker=https://github.com/robermaps/qgis-space-data/issues
-repository=https://github.com/robermaps/qgis-space-data
+tracker=https://github.com/robermaps/qgis-space-data-loader/issues
+repository=https://github.com/robermaps/qgis-space-data-loader
 homepage=https://robermaps.com/en/qgis-space-data-loader
 hasProcessingProvider=no
 tags=space, planetary, moon, mars, mercury, venus, titan, europa, nasa, usgs, trek, openplanetarymap, basemaps, nomenclature, geology, stac
